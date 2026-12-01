@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>E-CIBL</title>
-<meta name="description" content="E-CIBL: Pre-test, 6 pertemuan dengan Virtual Lab dan LKM digital, lalu Post-test.">
+<meta name="description" content="E-CIBL: Pre-test, 7 pertemuan Fluida Dinamis dengan e-book dan LKM kelompok, lalu Post-test.">
 <meta name="theme-color" content="#BFE3FF">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -48,6 +48,16 @@
   .lembar h2 { font-size: 19px; margin: 0 0 12px; }
   .lembar ol { margin: 0 0 18px; padding-left: 22px; display: grid; gap: 10px; }
   .lembar .tombol { width: 100%; }
+  /* Lapisan materi (LKM & e-book): dibuka di halaman ini agar jawaban tersimpan permanen */
+  .materi { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #fff; }
+  .materi-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); background: #0F172A; color: #E2E8F0; }
+  .materi-bar strong { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mbtn { font: 700 14px system-ui; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px;
+          background: rgba(255,255,255,.12); color: #fff; text-decoration: none; cursor: pointer; flex-shrink: 0; }
+  .mbtn:hover { background: rgba(255,255,255,.2); }
+  .mbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #materi-frame { flex: 1; width: 100%; border: 0; display: block; background: #fff; }
+  @media (max-width: 480px) { #materi-tab span { display: none; } }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .putar { animation-duration: 2s; } .layar { transition: none; } }
 </style>
@@ -64,6 +74,14 @@
   <!-- credentialless: Chrome memuat aplikasi tanpa cookie Google, jadi tidak kena galat
        "Maaf, saat ini tidak dapat membuka file" saat browser login ke beberapa akun Google. -->
   <iframe id="app" title="E-CIBL" credentialless allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+
+  <div class="materi" id="materi" role="dialog" aria-modal="true" aria-labelledby="materi-judul" hidden>
+    <div class="materi-bar">
+      <button class="mbtn" id="materi-kembali" type="button"><span aria-hidden="true">←</span>Kembali</button>
+      <strong id="materi-judul">Materi</strong>
+      <a class="mbtn" id="materi-tab" href="./" target="_blank" rel="noopener" title="Buka di tab baru"><span aria-hidden="true">↗</span><span>Tab baru</span></a>
+    </div>
+  </div>
 
   <div class="layar" id="layar-muat" aria-live="polite">
     <div class="kartu"><img src="./icon-192.png" alt=""><h1>E-CIBL</h1><p id="muat-teks">Memuat ruang belajar…</p><div class="putar" aria-hidden="true"></div>
@@ -138,11 +156,51 @@
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d || d.ecibl !== 1 || !asalApp(e.origin) || !e.source) return;
-    if (d.jenis === 'minta') e.source.postMessage({ ecibl: 1, jenis: 'isi', isi: titipan() }, e.origin);
+    if (d.jenis === 'materi') bukaMateri(d, e.source, e.origin);
+    else if (d.jenis === 'minta') e.source.postMessage({ ecibl: 1, jenis: 'isi', isi: titipan() }, e.origin);
     else if (d.jenis === 'simpan' && typeof d.k === 'string') simpan(AWALAN + d.k, String(d.v));
     else if (d.jenis === 'hapus' && typeof d.k === 'string') { try { localStorage.removeItem(AWALAN + d.k); } catch (er) {} }
     else if (d.jenis === 'semua' && d.isi && typeof d.isi === 'object') { hapusTitipan(); Object.keys(d.isi).forEach(function (k) { simpan(AWALAN + k, String(d.isi[k])); }); }
   });
+
+  // ── Materi HTML (LKM & e-book di folder materi/) ──
+  // Aplikasi meminta halaman ini membuka materi agar LKM memakai penyimpanan situs ini sendiri:
+  // jawaban tetap ada saat aplikasi ditutup, dan e-book bisa membaca kemajuan LKM.
+  // Hanya berkas .html di bawah folder pembungkus ini (asal yang sama) yang boleh dibuka.
+  var materi = { sumber: null, asal: '', entri: false };
+  var folder = location.pathname.replace(/[^/]*$/, '');
+  function bukaMateri(d, sumber, asal) {
+    var u;
+    try { u = new URL(String(d.url || ''), location.href); } catch (er) { return; }
+    var nama = u.pathname.slice(folder.length);
+    if (u.origin !== location.origin || u.pathname.indexOf(folder) !== 0 || !/\.html?$/i.test(nama) || /(^|\/)\.\.?(\/|$)/.test(nama) ||
+        /^(index|offline|embed-blogger)\.html$/i.test(nama)) return;
+    materi.sumber = sumber; materi.asal = asal;
+    var judul = String(d.judul || 'Materi').slice(0, 120);
+    $('materi-judul').textContent = judul;
+    $('materi-tab').href = u.href;
+    // Iframe dibuat baru setiap kali dibuka dan dibuang saat ditutup: riwayat navigasi di dalamnya ikut hilang.
+    var lama = $('materi-frame'); if (lama) lama.remove();
+    var f = document.createElement('iframe');
+    f.id = 'materi-frame'; f.title = judul; f.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write');
+    f.src = u.href;
+    $('materi').appendChild(f);
+    $('materi').hidden = false;
+    if (!materi.entri) { try { history.pushState({ eciblMateri: 1 }, ''); materi.entri = true; } catch (er) {} }
+    try { sumber.postMessage({ ecibl: 1, jenis: 'materi-buka' }, asal); } catch (er) {}
+    setTimeout(function () { $('materi-kembali').focus(); }, 30);
+  }
+  function tutupMateri() {
+    if ($('materi').hidden) return;
+    $('materi').hidden = true;
+    var f = $('materi-frame'); if (f) f.remove();   // memicu pagehide di LKM agar antrean simpan tertulis
+    if (materi.sumber) { try { materi.sumber.postMessage({ ecibl: 1, jenis: 'materi-tutup' }, materi.asal); } catch (er) {} }
+    try { frame.focus(); } catch (er) {}
+  }
+  $('materi-kembali').onclick = tutupMateri;
+  // Tombol kembali HP: menutup materi (entri riwayat dibuat saat materi dibuka).
+  window.addEventListener('popstate', function () { materi.entri = false; tutupMateri(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupMateri(); });
 
   // ── Service worker (cangkang offline) ──
   if ('serviceWorker' in navigator) {

@@ -1,7 +1,7 @@
 {
   "name": "E-CIBL — E-Learning Kelas",
   "short_name": "E-CIBL",
-  "description": "Pre-test, 6 pertemuan dengan Virtual Lab & LKM, lalu Post-test.",
+  "description": "Pre-test, 7 pertemuan Fluida Dinamis dengan e-book & LKM kelompok, lalu Post-test.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panduan Guru LKM Fluida Dinamis</title>
+<meta name="description" content="LKM interaktif CIBL Fluida Dinamis, SMA Negeri 9 Malang">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>window.MathJax={tex:{packages:{"[+]":[]}},svg:{fontCache:"none"},options:{enableMenu:false,enableAssistiveMml:false},startup:{typeset:false,pageReady(){return MathJax.startup.defaultPageReady().then(function(){window.ECIBL&&ECIBL.mathStart&&ECIBL.mathStart()})}}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+/* E-CIBL: sky-and-cloud learning space. Sidebar timeline (25%) + white-card canvas (75%). Single light theme by choice, matching the E-CIBL app. */
+:root{
+  --sky1:#BFE3FF; --sky2:#F3FAFF; --surface:#FFFFFF; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
+  --black:#111111; --black-h:#333333; --blue:#2563EB; --blue-ink:#1D4ED8; --hl:#DBEAFE;
+  --green:#7BC043; --green-ink:#2F6B12; --mint:#DFF7E8; --skyc:#DCEEFF; --peach:#FFE7D1; --pink:#FCE4F1; --lav:#ECE5FF;
+  --locked:#CBD5E1; --amber:#F59E0B; --amber-soft:#FEF3C7; --amber-ink:#92400E; --red:#DC2626; --red-soft:#FEE2E2; --red-ink:#991B1B;
+  --f-sans:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r-card:24px; --r-in:12px; --sh:0 2px 8px rgba(15,23,42,.06); --sh-h:0 8px 24px rgba(15,23,42,.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sky2) linear-gradient(180deg,var(--sky1) 0,var(--sky2) 560px) no-repeat;color:var(--ink);font-family:var(--f-sans);font-size:16px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{margin:0;line-height:1.2;text-wrap:balance;color:var(--ink)}
+h1{font-size:clamp(1.9rem,4vw,2.5rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.4rem,2.6vw,1.75rem);font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.25rem;font-weight:700}
+h4{font-size:1.05rem;font-weight:700}
+p{margin:0}
+a{color:var(--blue)}
+.mk{background:var(--hl);color:var(--blue-ink);padding:0 .25em;border-radius:10px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.cap{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+svg.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
+/* shell */
+.shell{max-width:1240px;margin:0 auto;padding-block:20px 72px;position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);box-shadow:var(--sh);position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.brand svg{width:32px;height:32px}
+.mnav{display:flex;gap:6px;flex-wrap:wrap}
+.mnav a{text-decoration:none;color:var(--ink);font-weight:600;font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.mnav a.on{background:var(--black);color:#fff;border-color:var(--black)}
+.clouds{position:absolute;left:0;right:0;top:0;height:260px;pointer-events:none;z-index:0;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(250px,25%) minmax(0,1fr);gap:28px;align-items:start;margin-top:24px;position:relative;z-index:1}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:14px}
+@media (max-width:900px){.side{position:static}}
+.canvas{min-width:0;display:flex;flex-direction:column;gap:22px}
+/* cards */
+.card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--sh);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card.tight{padding:18px}
+.card.mint{background:var(--mint)}.card.skyc{background:var(--skyc)}.card.peach{background:var(--peach)}.card.pink{background:var(--pink)}.card.lav{background:var(--lav)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:center;overflow:hidden;position:relative}
+@media (max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .art svg{width:100%;height:auto;display:block}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--skyc);color:var(--blue-ink);white-space:nowrap}
+.hero .pill,.card>.pill{align-self:flex-start}
+.pill.done{background:var(--mint);color:var(--green-ink)}.pill.wait{background:var(--amber-soft);color:var(--amber-ink)}.pill.lock{background:#F1F5F9;color:var(--muted)}.pill.bad{background:var(--red-soft);color:var(--red-ink)}
+.pill.ind{background:#F1F5F9;color:#334155;font-family:var(--f-mono);font-weight:500;font-size:.7rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:4px}
+/* buttons */
+.btn{font:inherit;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--black);background:var(--black);color:#fff;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--black-h)}
+.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--ink)}
+.btn.sec:hover{background:#F8FAFC}
+.btn.blue{background:var(--blue);border-color:var(--blue)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink);padding:0 12px}
+.btn.sm{min-height:34px;padding:0 14px;font-size:.84rem}
+.btn[disabled]{background:var(--locked);border-color:var(--locked);color:#fff;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* mascot speech */
+.tirta{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.tirta svg{width:56px;height:auto}
+.bubble{background:var(--skyc);border-radius:18px;border-top-left-radius:4px;padding:12px 14px;font-size:.95rem}
+/* sidebar timeline */
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{width:76px;height:76px;flex:none}
+.timeline{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:2px;position:relative}
+.timeline li a{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:14px;text-decoration:none;color:var(--ink);font-size:.9rem;line-height:1.3}
+.timeline li a:hover{background:#F8FAFC}
+.timeline .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#F1F5F9;color:var(--muted);font-size:.75rem;font-weight:700;border:2px solid var(--line)}
+.timeline li.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.timeline li.cur a{background:var(--hl)}
+.timeline li.cur .dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.timeline small{display:block;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.04em}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;text-align:center;font-size:.68rem;font-weight:600;color:var(--muted);line-height:1.2}
+.badge .medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#F1F5F9;color:var(--locked);border:2px dashed var(--locked)}
+.badge.got{color:var(--ink)}
+.badge.got .medal{background:var(--peach);color:#C2410C;border:2px solid #FDBA74}
+/* step (mission phase) */
+.step{scroll-margin-top:20px}
+.step-head{display:flex;gap:14px;align-items:flex-start}
+.step-no{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;background:var(--skyc);color:var(--blue-ink);flex:none}
+.step.done .step-no{background:var(--green);color:#fff}
+.step-head h3{margin-top:2px}
+.qblock{background:var(--sky2);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;border:1px solid #E6F1FB}
+.qblock>label,.qlabel{font-weight:600}
+.qno{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.8rem;font-weight:700;margin-right:6px}
+textarea,input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-in);padding:10px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--hl)}
+.tpl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tpl select{width:auto;min-width:150px}
+.saved{font-size:.78rem;color:var(--muted)}
+/* hints */
+.hint{border:1px dashed #93C5FD;border-radius:16px;padding:10px 14px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.hint button{font:inherit;font-weight:600;font-size:.86rem;color:var(--blue-ink);background:none;border:0;padding:0;cursor:pointer;display:flex;gap:6px;align-items:center;text-align:left}
+.hint p{font-size:.92rem}
+/* checks */
+.check{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check input{width:150px;font-family:var(--f-mono)}
+.check .unit{font-family:var(--f-mono);color:var(--muted)}
+.fb{font-size:.88rem;font-weight:600}
+.fb.good{color:var(--green-ink)}.fb.bad{color:var(--red)}
+input.good{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)} input.bad{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+/* tables */
+.tbl{overflow-x:auto;max-width:100%;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--sky2);font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+td input,td select{min-width:84px;padding:6px 8px;font-family:var(--f-mono);font-size:.88rem}
+/* physics */
+.formula{border-radius:20px;background:var(--surface);border:2px solid var(--blue);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.formula .name{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-ink)}
+.eq{font-family:var(--f-mono);font-size:1.12rem;line-height:2.1;overflow-x:auto;max-width:100%}
+.eqline{font-family:var(--f-mono);font-size:.98rem;line-height:2.1;overflow-x:auto;max-width:100%}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 2px}
+.fr>span:last-child{border-top:1.5px solid currentColor;padding-top:1px}
+.sq{white-space:nowrap}.sq>span{border-top:1.5px solid currentColor;padding:1px 2px 0}
+dl.vars{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:.92rem}
+dl.vars dt{font-family:var(--f-mono);font-weight:600}
+dl.vars dd{margin:0;color:var(--muted)}
+details.ex{border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+details.ex>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::after{content:"Lihat pembahasan";font-size:.78rem;font-weight:600;color:var(--blue);white-space:nowrap}
+details.ex[open]>summary::after{content:"Tutup"}
+details.ex>div{padding:0 18px 18px;display:flex;flex-direction:column;gap:8px}
+.callout{border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:.95rem}
+.callout.warn{background:var(--amber-soft);color:#713F12}
+.callout.info{background:var(--skyc)}
+.callout.ok{background:var(--mint)}
+.callout b.t{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+/* instruments */
+.sim{background:var(--surface);border-radius:20px;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sim canvas{width:100%;display:block;border-radius:14px;background:linear-gradient(180deg,#EAF6FF,#F8FCFF)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ctl output{font-family:var(--f-mono);color:var(--blue-ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.ro{border-radius:14px;padding:8px 12px;background:var(--sky2)}
+.ro span{display:block;font-size:.75rem;color:var(--muted);font-weight:600}
+.ro b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:1.02rem}
+.status{padding:10px 14px;border-radius:14px;font-weight:600;font-size:.92rem}
+.status.good{background:var(--mint);color:var(--green-ink)}.status.bad{background:var(--red-soft);color:var(--red-ink)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:.86rem}
+@media (max-width:520px){.bar{grid-template-columns:96px minmax(0,1fr) 78px}}
+.bar .track{height:14px;background:#F1F5F9;border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--blue);border-radius:999px}
+.bar .fill.c2{background:var(--amber)}.bar .fill.c3{background:#94A3B8}.bar .fill.c4{background:var(--green)}
+.bar .v{font-family:var(--f-mono);text-align:right}
+/* quiz */
+.mcq{display:flex;flex-direction:column;gap:10px}
+.mcq .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;border-radius:14px;cursor:pointer}
+.opt:hover{border-color:var(--blue)}
+.opt.right{border-color:var(--green);background:var(--mint);color:var(--green-ink);font-weight:700}
+.opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red-ink)}
+.why{font-size:.92rem;color:var(--muted)}
+.pad{border:2px dashed var(--sky1);border-radius:16px;background:var(--surface);touch-action:none;cursor:crosshair;width:100%;display:block}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--black);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:.9rem;box-shadow:var(--sh-h);z-index:50}
+footer.foot{font-size:.82rem;color:var(--muted);padding-top:8px}
+/* printable report (PDF) */
+#printArea{display:none}
+.report{width:760px;padding:28px 34px;font-family:var(--f-sans);color:#0F172A;background:#fff;font-size:12.5px;line-height:1.55}
+.report h1{font-size:22px}.report h2{font-size:16px;margin-top:14px}.report h3{font-size:13.5px}
+.report .r-head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #111;padding-bottom:10px;margin-bottom:10px}
+.report .r-item{border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;margin:6px 0;break-inside:avoid;page-break-inside:avoid}
+.report .r-q{font-weight:700;margin-bottom:3px}
+.report .r-a{white-space:pre-wrap}
+.report .r-a.empty{color:#94A3B8;font-style:italic}
+.report table{font-size:11.5px}.report th,.report td{border:1px solid #E2E8F0;padding:4px 6px}
+.report img{max-width:100%;border:1px solid #E2E8F0;border-radius:8px}
+.report .r-sec{break-before:auto}
+.report .r-opt{padding:1px 0}.report .r-opt.picked{font-weight:700;color:#1D4ED8}
+.report .card{padding:14px 16px;gap:8px;border-radius:14px;break-inside:avoid;page-break-inside:avoid}
+.report .hero{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.report h1{font-size:22px}.report h2{font-size:16px}
+.report .eq{font-size:14px;line-height:1.9}.report .eqline{font-size:12.5px;line-height:1.9}
+.report .grid2,.report .grid3{gap:8px}
+.report .bubble{font-size:12px}
+.report details.ex>summary::after{content:none}
+.report .hero .art svg{height:auto}
+@media print{
+  body{background:#fff!important;padding:0}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  .report{width:auto;padding:0}
+}
+
+/* ===== v3: konstruksi konsep ===== */
+.qlabel{display:block;font-weight:600}
+textarea.short{min-height:60px}
+select.good{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)} select.bad{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.tpl select,.inline-sel{width:auto;min-width:120px;display:inline-block;padding:6px 10px;margin:2px 0}
+.sentence{line-height:2.4}
+.sentence select,.qblock ol select,.qblock ul select,td select{width:auto;min-width:130px;max-width:100%;display:inline-block;padding:6px 10px;margin:2px 2px;vertical-align:middle}
+/* peta fase */
+.phasebar{display:flex;flex-direction:column;gap:6px}
+.phasebar ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex-direction:row}
+@media (max-width:700px){.phasebar ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.phasebar li{border-radius:12px;padding:6px 8px;background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--muted);font-size:.7rem;line-height:1.25;display:flex;flex-direction:column;gap:2px}
+.phasebar li b{font-family:var(--f-mono);font-size:.78rem}
+.phasebar li.on{background:var(--black);border-color:var(--black);color:#fff}
+/* jejak temuan */
+.jejak{display:flex;flex-direction:column;gap:8px}
+.jejak ol{counter-reset:j;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.jejak li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:.94rem}
+.jejak li>span:first-child{font-family:var(--f-mono);font-size:.72rem;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 6px;white-space:nowrap}
+.jejak li.done>span:first-child{background:var(--mint);color:var(--green-ink);border-color:#BBE5C8}
+.jejak li.done{color:var(--muted)}
+.jejak li.now{font-weight:700}
+.jejak li.now>span:first-child{background:var(--black);color:#fff;border-color:var(--black)}
+/* virtual lab */
+.lab{background:var(--surface);border-radius:20px;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.lab-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.lab-head .ic{color:var(--blue)}
+.lab canvas{width:100%;display:block;border-radius:14px;background:linear-gradient(180deg,#EAF6FF,#F8FCFF)}
+.ctl-l{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:.84rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--black);border-color:var(--black);color:#fff}
+.lab-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;grid-column:1/-1}
+.ro b.good{color:var(--green-ink)}.ro b.bad{color:var(--red)}
+/* tabel data */
+.dtwrap{display:flex;flex-direction:column;gap:8px}
+table.dt th small{display:block;font-size:.62rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--blue-ink)}
+table.dt th{text-transform:none;letter-spacing:0;font-size:.78rem;color:var(--ink)}
+table.dt td{padding:6px 8px}
+table.dt td.t-set input{background:#F8FAFC}
+table.dt td.t-calc input{background:#FFFBEB}
+table.dt input.given{background:#F1F5F9;color:var(--ink);border-style:dashed}
+table.dt input{min-width:72px}
+/* grafik */
+.plot{display:flex;flex-direction:column;gap:10px}
+.plot-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.plot-ctl label{display:flex;flex-direction:column;gap:4px}
+.plot-ctl select{width:auto;min-width:170px}
+.plot canvas{width:100%;display:block;border-radius:14px;border:1px solid var(--line);background:#fff}
+.fit{font-size:.9rem}
+/* klaim-bukti-penalaran */
+.cer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.cer-grid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem}
+.cer-grid small{font-weight:500;color:var(--muted);font-size:.78rem}
+/* gambar */
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure svg{width:100%;height:auto;display:block;border-radius:16px;background:var(--sky2)}
+figcaption{font-size:.84rem;color:var(--muted)}
+/* konfirmasi konsep */
+details.konf{border-radius:20px;border:2px dashed #93C5FD;background:var(--surface)}
+details.konf>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:700;display:flex;gap:10px;align-items:center;color:var(--blue-ink)}
+details.konf>summary::-webkit-details-marker{display:none}
+details.konf[open]{border-style:solid;border-color:var(--blue)}
+details.konf>div{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px}
+.guide{display:flex;flex-direction:column;gap:8px}
+.guide>p{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px}
+.guide>p>b:first-child{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--skyc);color:var(--blue-ink);font-size:.8rem}
+.report .r-a.cell{font-family:var(--f-mono)}
+.report .phasebar li{font-size:9px;padding:3px 4px}
+.report table.dt th small{font-size:8px}
+.report .cer-grid{grid-template-columns:1fr 1fr 1fr}
+.report .plot canvas,.report .plot img{border:1px solid #E2E8F0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.selfrow{display:flex;gap:10px;align-items:flex-start;font-weight:500}.selfrow input{width:18px;height:18px;margin-top:4px;flex:none;accent-color:var(--green)}
+.selfcheck{display:flex;flex-direction:column;gap:10px}
+
+.fenku{display:flex;flex-direction:column;gap:8px;border-left:6px solid var(--black)}
+.fenku p{margin:0}
+.fenpick{display:flex;flex-wrap:wrap;gap:8px}
+.fenchip{display:inline-block;font-weight:700;border-radius:12px;padding:3px 12px;border:1px solid var(--line)}
+.fen1{background:var(--skyc)}.fen2{background:var(--mint)}.fen3{background:var(--peach)}.fen4{background:var(--pink)}.fen5{background:var(--lav)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--blue,#2563EB);text-decoration:underline;cursor:pointer}
+
+.upimg{display:flex;flex-direction:column;gap:8px}
+.updrop{position:relative;display:flex;align-items:center;justify-content:center;border:2px dashed var(--sky1);border-radius:16px;background:var(--surface);cursor:pointer;padding:16px;text-align:center;transition:border-color .15s,background .15s}
+.updrop:hover,.updrop.drag{border-color:var(--blue);background:var(--sky2)}
+.updrop:focus-visible{outline:3px solid var(--hl);outline-offset:2px;border-color:var(--blue)}
+.updrop .upfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.upempty{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:380px}
+.upempty .ic{width:30px;height:30px;color:var(--blue)}
+.updrop.has{border-style:solid;border-color:var(--line);padding:8px;background:#fff}
+.updrop img{max-width:100%;max-height:520px;border-radius:10px;display:block;margin:0 auto}
+.updrop.busy{opacity:.6;pointer-events:none}
+.upmsg:empty{display:none}
+.upmsg{margin:0}
+.report .r-img{display:block;max-width:100%;max-height:110mm;margin:4px 0;border:1px solid #E2E8F0;border-radius:8px}
+
+/* rumus MathJax */
+.mj{white-space:nowrap}
+.mj[data-done="1"]{white-space:normal}
+.mj mjx-container[jax="SVG"]{display:inline-block;margin:0!important;line-height:0;vertical-align:baseline}
+.mj mjx-container[jax="SVG"]>svg{overflow:visible;max-width:100%}
+.mj.d{display:block;text-align:center;overflow-x:auto;overflow-y:hidden;padding:2px 0;white-space:normal}
+.mj.d mjx-container[jax="SVG"][display="true"]{display:inline-block;margin:0!important}
+b>.mj,strong>.mj{color:inherit}
+.eq .mj.d{font-size:1.06em}
+.report .mj.d{overflow:visible}
+.mj-on .eq,.mj-on .eqline{font-family:inherit}
+/* mode live (Supabase) */
+.live-card{gap:10px}
+.live-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.live-head h4{margin:0;display:flex;align-items:center;gap:8px}
+.live-dot{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#EEF2F7;color:var(--muted);white-space:nowrap}
+.live-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.live-dot.on{background:var(--mint);color:var(--green-ink)}
+.live-dot.wait{background:var(--amber-soft);color:var(--amber-ink)}
+.live-dot.err{background:var(--red-soft);color:var(--red-ink)}
+.live-bar{display:flex;flex-wrap:wrap;gap:6px}
+.live-bar .chip,.live-who,.live-forum{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--sky2);border:1px solid var(--line);max-width:100%}
+.live-who.me{border-color:var(--blue);background:var(--hl)}
+.live-who.guru{background:var(--amber-soft);border-color:#F5D27A}
+.live-forum{background:var(--red-soft);border-color:#F4B4B4;color:var(--red-ink)}
+.live-forum .ic{width:16px;height:16px}
+.live-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.live-form label{display:flex;flex-direction:column;gap:4px;flex:1 1 130px;min-width:0}
+.live-form .btn{flex:0 0 auto}
+.live-form input,.live-form select{height:44px;box-sizing:border-box}
+.live-actions{justify-content:space-between}
+.live-busy{outline:2px dashed var(--amber)!important;outline-offset:1px}
+.live-tag{position:absolute;z-index:60;pointer-events:none;font:600 11px/1.3 var(--f-sans);background:var(--amber);color:#fff;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.pt-tbl td{vertical-align:top}
+.pt-tbl a{font-weight:700}
+@media print{.live-card,.live-tag{display:none!important}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="clouds" aria-hidden="true"><svg viewBox="0 0 1240 260" preserveAspectRatio="xMidYMin slice" width="100%" height="260"><g fill="#fff"><g opacity=".9"><ellipse cx="120" cy="70" rx="70" ry="26"/><ellipse cx="170" cy="56" rx="48" ry="30"/><ellipse cx="80" cy="62" rx="36" ry="22"/></g><g opacity=".75"><ellipse cx="1040" cy="58" rx="80" ry="26"/><ellipse cx="1100" cy="44" rx="50" ry="30"/><ellipse cx="990" cy="50" rx="36" ry="20"/></g><g opacity=".6"><ellipse cx="640" cy="120" rx="60" ry="18"/><ellipse cx="680" cy="108" rx="38" ry="22"/></g></g></svg></div>
+<header class="topbar"><div class="brand"><span class="tirta-svg" data-w="32"></span>E-CIBL <span class="muted small" style="font-weight:600">· Panduan guru</span></div></header>
+<div class="app">
+<aside class="side">
+<div class="card tight" style="gap:8px"><p class="small muted">Halaman ini untuk guru dan validator. Jangan dibagikan ke siswa karena memuat kunci jawaban.</p></div>
+</aside>
+<main class="canvas">
+
+<section id="guru" data-route data-short="Panduan guru" data-sub="Untuk guru dan validator ahli" data-title="Panduan guru" style="display:flex;flex-direction:column;gap:22px">
+  <div class="card hero">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="pill">Untuk guru dan validator ahli</span>
+      <h1>Panduan <span class="mk">guru</span></h1>
+      <p class="muted">Halaman ini menjelaskan alur delapan pertemuan, cara siswa membangun setiap persamaan dari data Virtual Lab, pemetaan langkah LKM ke sintaks CIBL dan indikator, model fisika di balik Virtual Lab, aturan poin, aturan permainan Pertemuan 1, peta aspek validasi, kunci jawaban, catatan koreksi, dan cara menyematkan berkas ke website kelas.</p>
+      <p class="small muted">Halaman ini hanya ada di <span class="mono">lkm-guru.html</span> dan <span class="mono">panduan-guru.html</span>. Berkas untuk siswa tidak memuatnya.</p>
+    </div>
+    <div class="art"><svg viewBox="0 0 320 210" role="img" aria-label="Papan klip dengan daftar centang"><rect width="320" height="210" rx="24" fill="#DFF7E8"/><rect x="100" y="30" width="120" height="160" rx="12" fill="#fff" stroke="#0F172A" stroke-width="3"/><rect x="136" y="22" width="48" height="18" rx="6" fill="#111"/><g stroke="#7BC043" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M118 72l8 8 14-16"/><path d="M118 112l8 8 14-16"/></g><rect x="118" y="146" width="22" height="22" rx="5" fill="none" stroke="#94A3B8" stroke-width="3"/><g fill="#CBD5E1"><rect x="150" y="68" width="54" height="10" rx="5"/><rect x="150" y="108" width="54" height="10" rx="5"/><rect x="150" y="152" width="54" height="10" rx="5"/></g></svg></div>
+  </div>
+
+  <article class="card" id="g-alur" data-kind="Alur">
+    <h2>1. Alur delapan pertemuan</h2>
+    <p>Urutan mengikuti ATP modul ajar: tujuh LKM untuk Pertemuan 1 sampai 7 dan asesmen sumatif di Pertemuan 8. Setiap pertemuan memakai satu LKM dan satu bab e-book dengan nomor yang sama.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Pert.</th><th>LKM dan bab e-book</th><th>Fase CIBL</th><th>TP</th><th>Pertanyaan utama</th><th>Yang dirumuskan siswa</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Permainan Detektif Fluida: fluida ideal dan fluida nyata</td><td>CPO, CPI, CHF</td><td>TP-1</td><td>Ciri apa yang membuat aliran fluida dapat dimodelkan dengan sederhana?</td><td>Lima kepingan model fluida ideal (satu fenomena per anggota), rumusan masalah, hipotesis kelompok H1 sampai H3</td></tr>
+        <tr><td>2</td><td>Debit dan persamaan kontinuitas</td><td>CHF, CVM</td><td>TP-2, TP-3</td><td>Bagaimana hubungan luas penampang dengan kelajuan air?</td><td><span class="mj" data-tex="Q = V/t">Q = V/t</span>, <span class="mj" data-tex="Q = Av">Q = Av</span>, <span class="mj" data-tex="A_1v_1 = A_2v_2">A₁v₁ = A₂v₂</span></td></tr>
+        <tr><td>3</td><td>Efek Venturi: kelajuan dan tekanan</td><td>EBI</td><td>TP-3, TP-4</td><td>Apa yang terjadi pada tekanan di bagian pipa yang sempit?</td><td><span class="mj" data-tex="P_1 - P_2 = \tfrac{1}{2}\rho(v_2^2 - v_1^2)">P₁ − P₂ = ½ρ(v₂² − v₁²)</span></td></tr>
+        <tr><td>4</td><td>Bukti energi dan gaya angkat atap</td><td>EBI, CSE</td><td>TP-4, TP-5</td><td>Mengapa <span class="mj" data-tex="P + \tfrac{1}{2}\rho v^2">P + ½ρv²</span> tetap, dan apa akibatnya bagi atap?</td><td>Bukti usaha dan energi, <span class="mj" data-tex="F = \Delta P \cdot A">F = ΔP·A</span>, keputusan atas klaim warga</td></tr>
+        <tr><td>5</td><td>Tandon bocor dan Teorema Torricelli</td><td>CVM, EBI</td><td>TP-4</td><td>Bagaimana kelajuan dan jarak pancaran bergantung pada letak lubang?</td><td><span class="mj" data-tex="v = \sqrt{2gd}">v = √(2gd)</span>, <span class="mj" data-tex="x = 2\sqrt{h_2(h_1 - h_2)}">x = 2√(h₂(h₁ − h₂))</span></td></tr>
+        <tr><td>6</td><td>Persamaan Bernoulli lengkap: kasus Buring</td><td>EBI, CSE</td><td>TP-4, TP-5</td><td>Besaran apa saja yang mengurangi tekanan air yang naik ke bukit?</td><td><span class="mj" data-tex="P + \tfrac{1}{2}\rho v^2 + \rho gh">P + ½ρv² + ρgh</span> = konstan, rancangan solusi PDAM</td></tr>
+        <tr><td>7</td><td>Sidang ilmiah: keputusan berbasis bukti</td><td>CSE, RSC</td><td>TP-5</td><td>Bagaimana mempertahankan keputusan teknis dengan data?</td><td>Persamaan venturimeter dari kalibrasi, argumen CER, kritik sejawat</td></tr>
+        <tr><td>8</td><td>Asesmen sumatif (bab Evaluasi)</td><td>EBI</td><td>TP-1 s.d. TP-5</td><td>Latihan campuran, evaluasi pilihan ganda, daftar periksa diri</td><td>–</td></tr>
+      </tbody></table></div>
+    <div class="callout info"><b class="t">Pembagian peran LKM dan e-book</b><p>LKM menuntun penyelidikan: siswa mengambil data, menggambar grafik, dan menuliskan persamaan sendiri. E-book menyiapkan prasyarat, menyajikan fenomena dan pertanyaan pemandu tanpa rumus, lalu menyimpan rumusan resmi, penurunan, dan contoh soal di bagian <b>Konfirmasi konsep</b> bergembok yang dibuka setelah langkah LKM tertentu selesai.</p></div>
+    <div class="callout warn"><b class="t">Pertemuan 1 berbentuk permainan</b><p>LKM 1 tidak memakai pola langkah seperti LKM 2 sampai 7. LKM 1 adalah permainan tersendiri (<span class="mono">lkm-1.html</span>) dengan layar guru (<span class="mono">lkm-1-guru.html</span>). Aturan dan alokasi waktunya ada di bagian 6. Pola waktu di bawah berlaku untuk Pertemuan 2 sampai 7.</p></div>
+    <div class="card lav tight"><h4>Pola waktu Pertemuan 2 sampai 7 (<span class="mj" data-tex="2 \times 45\ \text{menit}">2 × 45 menit</span>)</h4><ol>
+      <li>Apersepsi dengan bagian <i>Mengingat kembali</i> dan <i>Fenomena</i> e-book: 10 menit.</li>
+      <li>Mengerjakan LKM bersama kelompok, dengan pertanyaan pemandu e-book sebagai rujukan: 55 menit.</li>
+      <li>Konfirmasi konsep: kelompok membandingkan rumusan mereka dengan bagian bergembok, guru membahas perbedaan: 15 menit.</li>
+      <li>Unduh dan unggah PDF LKM, tugas latihan bertahap e-book: 10 menit.</li>
+    </ol></div>
+  </article>
+
+  <article class="card" id="g-konstruksi" data-kind="Konstruksi konsep">
+    <h2>2. Cara siswa membangun setiap persamaan</h2>
+    <p>Persamaan tidak diberikan di awal. Siswa mengumpulkan data dengan Virtual Lab, mencari bentuk grafik yang lurus, menafsirkan kemiringannya, lalu menulis persamaan. Tabel ini memetakan langkah yang dilalui.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Persamaan</th><th>Data yang dikumpulkan</th><th>Grafik dan bukti kunci</th><th>Tafsiran yang dituntun</th><th>Langkah</th></tr></thead>
+      <tbody>
+        <tr><td>Ciri fluida ideal</td><td>Setiap anggota mengambil data untuk fenomenanya: suntikan tertutup (F1), daya pompa 1–5 (F2), air, air berlumpur, dan madu (F3), luas <span class="mj" data-tex="A_2">A₂</span> pada debit tetap (F4), tinggi kolam dijaga atau dibiarkan turun (F5)</td><td>Volume air tetap 50 mL pada 50 N; air berputar mulai daya 4; rasio v dinding ÷ v tengah 0,9 / 0,6 / 0,2; <span class="mj" data-tex="v_2 = 0{,}5">v₂ = 0,5</span>; 1; dan 2 m/s; v tetap 20 m/s hanya jika tinggi kolam dijaga</td><td>Lima kepingan (tak termampatkan, laminer, tidak kental, penyempitan mempercepat aliran, tunak) digabung di papan kelompok menjadi model fluida ideal</td><td>LKM 1 babak 4 Misi B, babak 5</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="Q = V/t">Q = V/t</span></td><td>Volume di gelas ukur setelah 10 s untuk bukaan katup 1–5</td><td>V/t sebanding dengan bukaan katup</td><td>"Banyaknya aliran" diukur sebagai volume tiap sekon</td><td>LKM 2 langkah 3</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="Q = Av">Q = Av</span></td><td>Silinder air yang bergeser <span class="mj" data-tex="v \cdot t">v·t</span> (gambar)</td><td><span class="mj" data-tex="A_1v_1">A₁v₁</span> (setelah konversi) sama dengan <span class="mj" data-tex="V/t">V/t</span> dari gelas ukur</td><td><span class="mj" data-tex="V = A \cdot v \cdot t">V = A·v·t</span>, dibagi t</td><td>LKM 2 langkah 4</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="A_1v_1 = A_2v_2">A₁v₁ = A₂v₂</span></td><td><span class="mj" data-tex="v_2">v₂</span> untuk berbagai <span class="mj" data-tex="A_2">A₂</span> (katup 3)</td><td><span class="mj" data-tex="v_2">v₂</span> terhadap <span class="mj" data-tex="A_2">A₂</span> melengkung; <span class="mj" data-tex="v_2">v₂</span> terhadap <span class="mj" data-tex="1/A_2">1/A₂</span> lurus melalui nol, kemiringan = <span class="mj" data-tex="A_1v_1">A₁v₁</span></td><td>Kelajuan berbanding terbalik dengan luas; debit tetap</td><td>LKM 2 langkah 5</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="P_1 - P_2 = \tfrac{1}{2}\rho(v_2^2 - v_1^2)">P₁ − P₂ = ½ρ(v₂² − v₁²)</span></td><td><span class="mj" data-tex="P_1">P₁</span>, <span class="mj" data-tex="P_2">P₂</span>, <span class="mj" data-tex="v_1">v₁</span>, <span class="mj" data-tex="v_2">v₂</span> untuk air dan minyak</td><td><span class="mj" data-tex="\Delta P">ΔP</span> terhadap <span class="mj" data-tex="\Delta v">Δv</span> melengkung dan tidak melalui nol; <span class="mj" data-tex="\Delta P">ΔP</span> terhadap <span class="mj" data-tex="\Delta(v^2)">Δ(v²)</span> lurus, kemiringan 500 (air) dan 400 (minyak)</td><td>Kemiringan ÷ <span class="mj" data-tex="\rho = \tfrac{1}{2}">ρ = ½</span> pada kedua fluida</td><td>LKM 3 langkah 2–4</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="P + \tfrac{1}{2}\rho v^2">P + ½ρv²</span> = tetap</td><td>Bukti usaha dan energi (pilihan kalimat bertahap)</td><td>Hasil bukti sama dengan persamaan grafik</td><td>P dan <span class="mj" data-tex="\tfrac{1}{2}\rho v^2">½ρv²</span> adalah energi tiap satuan volume</td><td>LKM 4 langkah 1</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="v = \sqrt{2gd}">v = √(2gd)</span></td><td>v untuk berbagai <span class="mj" data-tex="h_1">h₁</span> dan <span class="mj" data-tex="h_2">h₂</span> (baris ditetapkan agar d tersebar)</td><td>v terhadap d memotong sumbu Y di atas nol (tidak masuk akal); <span class="mj" data-tex="v^2">v²</span> terhadap d lurus melalui nol, kemiringan <span class="mj" data-tex="20 = 2g">20 = 2g</span></td><td>Sama dengan kelajuan jatuh bebas; <span class="mj" data-tex="\tfrac{1}{2}\rho v^2 = \rho gd">½ρv² = ρgd</span></td><td>LKM 5 langkah 3</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="x = 2\sqrt{h_2(h_1 - h_2)}">x = 2√(h₂(h₁ − h₂))</span></td><td>v, t jatuh, dan x untuk berbagai <span class="mj" data-tex="h_2">h₂</span> (<span class="mj" data-tex="h_1 = 2\ \mathrm{m}">h₁ = 2 m</span>)</td><td>x terhadap <span class="mj" data-tex="h_2">h₂</span> berbentuk kubah, puncak di <span class="mj" data-tex="h_2 = 1\ \mathrm{m}">h₂ = 1 m</span> (tanpa garis regresi)</td><td><span class="mj" data-tex="x = v \cdot t">x = v·t</span>, dengan t dari jatuh bebas</td><td>LKM 5 langkah 4</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="P + \tfrac{1}{2}\rho v^2 + \rho gh">P + ½ρv² + ρgh</span> = konstan</td><td><span class="mj" data-tex="P_2">P₂</span> untuk berbagai <span class="mj" data-tex="h_2">h₂</span> (penampang sama); kombinasi <span class="mj" data-tex="A_2">A₂</span> dan <span class="mj" data-tex="h_2">h₂</span></td><td>(<span class="mj" data-tex="P_1 - P_2">P₁ − P₂</span>) terhadap <span class="mj" data-tex="h_2">h₂</span> lurus, kemiringan <span class="mj" data-tex="10\ \mathrm{kPa/m} = \rho g">10 kPa/m = ρg</span>; kolom <span class="mj" data-tex="P_2 + \tfrac{1}{2}\rho v_2^2 + \rho gh_2">P₂ + ½ρv₂² + ρgh₂</span> selalu sama dengan <span class="mj" data-tex="P_1 + \tfrac{1}{2}\rho v_1^2">P₁ + ½ρv₁²</span></td><td>Menggabungkan pengaruh kelajuan dan ketinggian</td><td>LKM 6 langkah 1–2</td></tr>
+        <tr><td class="mono"><span class="mj" data-tex="(\rho&#x27; - \rho)g\Delta h = \tfrac{1}{2}\rho(v_2^2 - v_1^2)">(ρ′ − ρ)gΔh = ½ρ(v₂² − v₁²)</span></td><td><span class="mj" data-tex="\Delta h">Δh</span> raksa untuk berbagai <span class="mj" data-tex="v_1">v₁</span> (kalibrasi)</td><td><span class="mj" data-tex="\Delta h">Δh</span> terhadap <span class="mj" data-tex="v_1^2">v₁²</span> lurus, kemiringan 1,19 cm per (m²/s²)</td><td>Gabungan kontinuitas, Bernoulli mendatar, dan manometer</td><td>LKM 7 langkah 1</td></tr>
+      </tbody></table></div>
+    <div class="callout warn"><b class="t">Mengapa sebagian baris data sudah ditetapkan</b><p>Dengan data acak, grafik <span class="mj" data-tex="\Delta P">ΔP</span> terhadap <span class="mj" data-tex="\Delta v">Δv</span> dan v terhadap d bisa tampak lurus (<span class="mj" data-tex="R^2">R²</span> sekitar 0,99), sehingga siswa tidak terdorong mencari bentuk lain. Baris yang ditetapkan di LKM 3 (<span class="mj" data-tex="A_2 = 4\ \mathrm{cm^2}">A₂ = 4 cm²</span>, katup 1–5) dan LKM 5 (kedalaman dari 0,1 m sampai 2,8 m) membuat kelengkungan dan titik potong yang tidak masuk akal terlihat jelas. Siswa tetap menambah baris pilihan sendiri.</p></div>
+  </article>
+
+  <article class="card" id="g-matriks" data-kind="Sintaks">
+    <h2>3. Matriks fase CIBL, langkah LKM, dan indikator</h2>
+    <p>Setiap langkah LKM diberi label fase dan kode indikator secara otomatis, dan label itu ikut tercetak di PDF siswa. Angka di tabel adalah nomor langkah dalam LKM. Kolom L1 menyebut babak dan misi permainan.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Fase</th><th>Indikator</th><th class="num">L1</th><th class="num">L2</th><th class="num">L3</th><th class="num">L4</th><th class="num">L5</th><th class="num">L6</th><th class="num">L7</th></tr></thead>
+      <tbody>
+        <tr><td><b>CPO</b> Mengamati fenomena</td><td class="mono small">SL-1.1, SL-1.6, PS-1.1</td><td class="num small">Babak 1–3, Misi A–B, papan</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+        <tr><td><b>CPI</b> Merumuskan masalah</td><td class="mono small">SL-2.1, PS-1.5</td><td class="num small">Misi C</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+        <tr><td><b>CHF</b> Menyusun hipotesis</td><td class="mono small">SL-1.5, PS-2.1, PS-2.2</td><td class="num small">Misi D–E, hipotesis kelompok</td><td class="num">1, 7</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+        <tr><td><b>CVM</b> Memodelkan di Virtual Lab</td><td class="mono small">SL-1.2, PS-1.3, PS-1.4</td><td class="num">–</td><td class="num">2–6</td><td class="num">–</td><td class="num">–</td><td class="num">1–2</td><td class="num">–</td><td class="num">–</td></tr>
+        <tr><td><b>EBI</b> Menyelidiki dengan bukti</td><td class="mono small">SL-2.4, PS-3, PS-4</td><td class="num">–</td><td class="num">–</td><td class="num">1–5</td><td class="num">1–2</td><td class="num">3–5</td><td class="num">1–2</td><td class="num">–</td></tr>
+        <tr><td><b>CSE</b> Mengevaluasi solusi</td><td class="mono small">SL-3.5, PS-5.2, PS-5.3</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">3–4</td><td class="num">–</td><td class="num">3–4</td><td class="num">1–2</td></tr>
+        <tr><td><b>RSC</b> Mengomunikasikan dan merefleksi</td><td class="mono small">SL-3.2, SL-3.3, SL-3.4, PS-5.1</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">3–4</td></tr>
+      </tbody></table></div>
+    <p class="small muted">SL merujuk literasi sains dan PS merujuk pemecahan masalah fisika, sesuai tabel sintaks di modul ajar. Fase di setiap LKM sama dengan fase pada ATP. Unsur komunikasi juga muncul lebih awal sebagai galeri papan (LKM 1 babak 5), tetapi penilaian RSC dipusatkan di LKM 7.</p>
+  </article>
+
+  <article class="card" id="g-lab" data-kind="Virtual Lab">
+    <h2>4. Model fisika di balik Virtual Lab</h2>
+    <p>Semua Virtual Lab memakai <span class="mj" data-tex="g = 10\ \mathrm{m/s^2}">g = 10 m/s²</span>, <span class="mj" data-tex="\rho">ρ</span> air = 1.000 kg/m³, dan <span class="mj" data-tex="\rho">ρ</span> udara = 1,29 kg/m³. Tekanan yang ditampilkan adalah tekanan terukur. Pembacaan sensor memakai koma desimal tanpa pemisah ribuan agar mudah disalin ke tabel.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Lab</th><th>Dipakai di</th><th>Pengaturan siswa</th><th>Model</th></tr></thead>
+      <tbody>
+        <tr><td>Aliran dan kekentalan</td><td>LKM 1 (F2, F3)</td><td>Fluida (air, air berlumpur, madu), daya pompa 1–5</td><td class="small">v tengah = 0,2 × daya; v dinding = v tengah × 0,9 / 0,6 / 0,2. Air turbulen mulai daya 4.</td></tr>
+        <tr><td>Suntikan tertutup</td><td>LKM 1 (F1)</td><td>Gaya dorong 0–100 N (<span class="mj" data-tex="A = 2\ \mathrm{cm^2}">A = 2 cm²</span>)</td><td class="small"><span class="mj" data-tex="P = 5F">P = 5F</span> kPa; V udara = <span class="mj" data-tex="50 \times 101{,}3/(101{,}3 + P)">50 × 101,3 / (101,3 + P)</span> mL; V air = 50 mL.</td></tr>
+        <tr><td>Kolam dan pipa pesat</td><td>LKM 1 (F5)</td><td>Tinggi kolam dijaga tetap atau dibiarkan turun, waktu 0–20 s</td><td class="small"><span class="mj" data-tex="H = 20\ \mathrm{m}">H = 20 m</span> jika dijaga; <span class="mj" data-tex="H = 20 - 0{,}4t">H = 20 − 0,4t</span> (minimum 5 m) jika turun; <span class="mj" data-tex="v = \sqrt{20H}">v = √(20H)</span>. Pada <span class="mj" data-tex="t = 10\ \mathrm{s}">t = 10 s</span> dan 20 s: 17,89 dan 15,49 m/s.</td></tr>
+        <tr><td>Pipa mendatar</td><td>LKM 1 (F4), LKM 2, 3</td><td>Bukaan katup 1–5, <span class="mj" data-tex="A_2">A₂</span>, jenis fluida</td><td class="small"><span class="mj" data-tex="A_1 = 20\ \mathrm{cm^2}">A₁ = 20 cm²</span>, <span class="mj" data-tex="P_1 = 150\ \mathrm{kPa}">P₁ = 150 kPa</span>, <span class="mj" data-tex="Q = 0{,}5k">Q = 0,5k</span> (dalam L/s), <span class="mj" data-tex="v_1 = 0{,}25k">v₁ = 0,25k</span>, <span class="mj" data-tex="v_2 = 5k/A_2">v₂ = 5k/A₂</span>, <span class="mj" data-tex="P_2 = 150 - \tfrac{1}{2}\rho(v_2^2 - v_1^2)/1000\ \mathrm{kPa}">P₂ = 150 − ½ρ(v₂² − v₁²)/1000 kPa</span>. Gelas ukur: 5k liter dalam 10 s. Minyak <span class="mj" data-tex="\rho = 800">ρ = 800</span>.</td></tr>
+        <tr><td>Atap rumah</td><td>LKM 4</td><td>Kelajuan angin, jendela, luas, massa, angkur</td><td class="small"><span class="mj" data-tex="P_{\text{atas}} = - 0{,}645v^2">P<sub>atas</sub> = −0,645v²</span> Pa; <span class="mj" data-tex="P_{\text{dalam}} = 0">P<sub>dalam</sub> = 0</span>, atau +<span class="mj" data-tex="0{,}3225v^2">0,3225v²</span> Pa jika jendela di sisi angin terbuka. Terangkat jika <span class="mj" data-tex="(P_{\text{dalam}} - P_{\text{atas}}) \cdot A &gt; mg">(P<sub>dalam</sub> − P<sub>atas</sub>)·A &gt; mg</span> (+ 50 kN dengan angkur).</td></tr>
+        <tr><td>Tandon bocor</td><td>LKM 5</td><td><span class="mj" data-tex="h_1">h₁</span>, <span class="mj" data-tex="h_2">h₂</span>, luas lubang</td><td class="small"><span class="mj" data-tex="d = h_1 - h_2">d = h₁ − h₂</span>, <span class="mj" data-tex="v = \sqrt{20d}">v = √(20d)</span>, <span class="mj" data-tex="t = \sqrt{2h_2/10}">t = √(2h₂/10)</span>, <span class="mj" data-tex="x = vt">x = vt</span>, volume per <span class="mj" data-tex="10\ \mathrm{s} = A \cdot v">10 s = A·v</span>.</td></tr>
+        <tr><td>Pipa naik</td><td>LKM 6</td><td>Katup, <span class="mj" data-tex="A_2">A₂</span>, <span class="mj" data-tex="h_2">h₂</span></td><td class="small"><span class="mj" data-tex="P_1 = 250\ \mathrm{kPa}">P₁ = 250 kPa</span>, <span class="mj" data-tex="A_1 = 20\ \mathrm{cm^2}">A₁ = 20 cm²</span>, <span class="mj" data-tex="v_1 = 0{,}25k">v₁ = 0,25k</span>, <span class="mj" data-tex="v_2 = 5k/A_2">v₂ = 5k/A₂</span>, <span class="mj" data-tex="P_2 = 250 + 0{,}5(v_1^2 - v_2^2) - 10h_2">P₂ = 250 + 0,5(v₁² − v₂²) − 10h₂</span> kPa.</td></tr>
+        <tr><td>Venturimeter raksa</td><td>LKM 7</td><td>Kelajuan uji <span class="mj" data-tex="v_1">v₁</span></td><td class="small"><span class="mj" data-tex="A_1 = 200\ \mathrm{cm^2}">A₁ = 200 cm²</span>, <span class="mj" data-tex="A_2 = 100\ \mathrm{cm^2}">A₂ = 100 cm²</span>, <span class="mj" data-tex="\Delta h">Δh</span> (cm) = <span class="mj" data-tex="1{,}1905 \times v_1^2">1,1905 × v₁²</span>.</td></tr>
+      </tbody></table></div>
+    <p>Pemeriksa tabel menerima hasil baca dalam toleransi 1,2% (atau selisih mutlak 0,011) dan hasil hitung dalam toleransi 2%, untuk nilai apa pun yang dipilih siswa. Grafik memakai regresi kuadrat terkecil dan menampilkan kemiringan, titik potong, dan <span class="mj" data-tex="R^2">R²</span>. Jika <span class="mj" data-tex="R^2">R²</span> di bawah 0,98, grafik memberi catatan agar siswa mempertimbangkan bentuk hubungan lain.</p>
+  </article>
+
+  <article class="card" id="g-game" data-kind="Gamifikasi">
+    <h2>5. Aturan poin dan lencana</h2>
+    <div class="grid2">
+      <div class="formula"><span class="name">XP per LKM</span><div class="eqline"><span class="mj d" data-tex="\ \text{XP}\ = 10 \times \ \text{isian terisi}\ + 15 \times \ \text{jawaban numerik dan pilihan tepat}\ + 25 \times \ \text{langkah tuntas}\ - 5 \times \ \text{kartu bantuan dibuka}\">XP = 10 × isian terisi + 15 × jawaban numerik dan pilihan tepat + 25 × langkah tuntas − 5 × kartu bantuan dibuka</span></div></div>
+      <div class="card skyc tight"><p><b>Lencana fase</b> diberikan saat semua langkah suatu fase dalam satu LKM tuntas: Pengamat Teliti (CPO), Penanya Tajam (CPI), Perancang Dugaan (CHF), Perancang Model (CVM), Pengumpul Bukti (EBI), Pengambil Keputusan (CSE), Komunikator Sains (RSC).</p></div>
+    </div>
+    <p>Aturan di atas berlaku untuk LKM 2 sampai 7. LKM 1 memakai <b>Poin Detektif</b> sendiri (maksimum sekitar 360) dan delapan lencana permainan: Pembaca Kilat, Pemegang Berkas, Pengamat Teliti, Penemu Kepingan, Penanya Tajam, Perancang Dugaan, Penyambung Fenomena, dan Kawan Diskusi. Rinciannya ada di bagian 6.</p>
+    <div class="callout warn"><b class="t">XP bukan nilai</b><p>XP memberi umpan balik cepat dan rasa maju. XP dapat naik hanya dengan mengisi kolom, jadi nilai tetap diambil dari rubrik indikator pada PDF yang diunggah. Isian yang sudah terisi dari awal (baris data yang ditetapkan) tidak dihitung sebagai XP.</p></div>
+  </article>
+
+  <article class="card" id="g-tinjau" data-kind="Tinjauan">
+    <h2>6. Pertemuan 1: permainan Detektif Fluida</h2>
+    <p>LKM 1 dibuat sebagai permainan tersendiri, berbeda bentuk dari LKM 2 sampai 7. Setiap kelompok berisi lima murid dengan Kartu ID 1 sampai 5. Setiap murid memegang satu fenomena dan bertanggung jawab atasnya sampai Pertemuan 7, tetapi LKM 1 tetap menjadi tanggung jawab bersama. Satu murid memakai satu laptop.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Fenomena</th><th>Isi berkas</th><th>Kepingan model</th><th>Muncul lagi di</th></tr></thead>
+      <tbody>
+        <tr><td><b>F1</b> Bola pingpong dalam gelas</td><td>Demo dua gelas plastik: ditiup lurus dari atas, bola tertekan ke dasar; ditiup mendatar di atas bibir gelas, bola melompat ke gelas kedua. Virtual Lab suntikan tertutup.</td><td>Tak termampatkan</td><td>LKM 3, 4, 7</td></tr>
+        <tr><td><b>F2</b> Pipa PDAM dan keran rumah</td><td>Keran dibuka sedikit dan penuh. Virtual Lab daya pompa 1–5.</td><td>Tak berputar (laminer)</td><td>LKM 2, 6, 7</td></tr>
+        <tr><td><b>F3</b> Banjir lumpur di Jalan Soekarno-Hatta</td><td>Genangan lumpur di depan gorong-gorong. Virtual Lab air, air berlumpur, madu.</td><td>Tidak kental</td><td>LKM 7</td></tr>
+        <tr><td><b>F4</b> Sungai tersumbat sampah plastik</td><td>Arus deras di celah sempit. Virtual Lab pipa dengan <span class="mj" data-tex="A_2">A₂</span> 20, 10, 5 cm².</td><td>Penyempitan mempercepat aliran (akibat model)</td><td>LKM 2, 7</td></tr>
+        <tr><td><b>F5</b> Pipa pesat PLTMH</td><td>Kolam penenang dan turbin. Virtual Lab tinggi kolam dijaga atau turun.</td><td>Tunak</td><td>LKM 2, 5, 7</td></tr>
+      </tbody></table></div>
+    <h3>Tujuh babak</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Babak</th><th>Yang dilakukan murid</th><th>Mekanik permainan</th><th class="num">Menit</th></tr></thead>
+      <tbody>
+        <tr><td>0 · Persiapan</td><td>Mengisi identitas, memilih Kartu ID, menulis nama anggota, dua soal pemanasan fluida statis, pertanyaan pemantik.</td><td>Gerbang babak terbuka setelah semua isian terisi.</td><td class="num">10</td></tr>
+        <tr><td>1 · Rolling kartu</td><td>Membaca lima kartu fenomena bergiliran dan menulis kesan pertama, lalu memberi bintang pada fenomena yang paling menarik.</td><td>Kartu pertama sesuai Kartu ID, berganti otomatis setiap waktu baca (bawaan 60 detik), jadi lima laptop membaca kartu yang berbeda pada saat yang sama.</td><td class="num">5</td></tr>
+        <tr><td>2 · Delegasi</td><td>Kelompok sepakat siapa memegang fenomena apa.</td><td>Setiap fenomena hanya boleh dipegang satu orang. Kode papan di kelima laptop harus sama.</td><td class="num">3</td></tr>
+        <tr><td>3 · Berkas</td><td>Membaca berkas lengkap fenomenanya sendiri dan menulis catatan detektif. Pemegang F1 melakukan demo gelas.</td><td>Pemahaman terbatas: berkas tertutup otomatis setelah waktu habis (bawaan 4 menit) dan tidak bisa dibuka lagi. Catatan tetap ada.</td><td class="num">4</td></tr>
+        <tr><td>4 · Investigasi</td><td>Misi A mengamati (CPO), Misi B Virtual Lab dan kepingan model, Misi C rumusan masalah (CPI), Misi D hipotesis (CHF), Misi E menyambungkan dengan fenomena lain.</td><td>Forum otomatis: dua kali jawaban belum tepat membuka forum kelompok (bawaan 3 menit) dengan bantuan bertahap dan satu kali intip berkas 30 detik. Murid juga bisa menekan Tanya kelompok kapan saja. Ide dari forum dan nama teman yang membantu tercatat.</td><td class="num">30</td></tr>
+        <tr><td>5 · Papan kelompok</td><td>Kelima pemegang maju ke papan tulis kelompok, menyusun model fluida ideal dari lima kepingan, menulis hipotesis kelompok H1 sampai H3, lalu galeri papan.</td><td>Satu orang satu fenomena di papan. Murid maju sendiri begitu Kartu papannya siap. Guru mencatat urutan selesai dan pelanggaran Kartu ID.</td><td class="num">20</td></tr>
+        <tr><td>6 · Penutup</td><td>Konfirmasi konsep, refleksi, rekap poin, jejak fenomena ke LKM berikutnya, unduh PDF.</td><td>PDF memuat semua jawaban, catatan forum, dan bantuan untuk teman sebagai jejak individual.</td><td class="num">15</td></tr>
+      </tbody></table></div>
+    <p class="small muted">Waktu baca kartu, waktu berkas, dan waktu forum diatur lewat alamat berkas, misalnya <span class="mono">lkm-1.html?baca=60&amp;paham=240&amp;forum=180</span> (dalam detik). Layar guru membuat tautan ini dan menampilkan pengatur waktu babak di proyektor.</p>
+    <h3>Penilaian dalam permainan</h3>
+    <div class="grid2">
+      <div class="formula"><span class="name">Skor papan kelompok (layar guru)</span><div class="eqline"><span class="mj d" data-tex="\ \text{Skor}\ = 60 \times \ \text{tepat}\ /5 + 20 \times (6 - \ \text{urutan}\ )/5 + (20 - 5 \times \ \text{pelanggaran}\ )">Skor = 60 × tepat/5 + 20 × (6 − urutan)/5 + (20 − 5 × pelanggaran)</span></div><p class="small">Poin kecepatan hanya diberikan jika minimal tiga fenomena tepat. Disiplin Kartu ID tidak di bawah nol.</p></div>
+      <div class="card skyc tight"><p><b>Poin Detektif (laptop murid):</b> persiapan, kesan rolling, delegasi, catatan berkas, jawaban misi (15 jika tepat pada percobaan pertama, 10 jika sesudahnya, 10 untuk jawaban terbuka), kolaborasi (forum dan membantu teman, masing-masing paling banyak <span class="mj" data-tex="3 \times 10">3 × 10</span>), papan, dan refleksi. Poin bukan nilai. Nilai tetap dari rubrik indikator pada PDF.</p></div>
+    </div>
+    <h3>Risiko dan penyesuaian</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Risiko</th><th>Penyesuaian di permainan</th></tr></thead>
+      <tbody>
+        <tr><td>Kecepatan mengalahkan mutu</td><td>Bobot eksplisit: ketepatan 60%, kecepatan 20%, disiplin Kartu ID 20%. Poin kecepatan hanya jika minimal tiga fenomena tepat.</td></tr>
+        <tr><td>Bagi tugas, bukan kolaborasi</td><td>Rolling membuat setiap murid mengenal kelima fenomena. Berkas yang tertutup memaksa murid bertanya ke teman. Forum dan bantuan untuk teman dihitung sebagai poin dan lencana Kawan Diskusi. Model fluida ideal baru lengkap jika kelima kepingan terkumpul.</td></tr>
+        <tr><td>Kesulitan tidak setara</td><td>Setiap soal punya dua tingkat bantuan di forum. F1 dan F3 paling sulit, jadi guru mendahulukan kelompok yang forumnya terbuka di fenomena itu.</td></tr>
+        <tr><td>Kerumunan di papan</td><td>Papan dibagi lima kolom, satu orang per kolom. Murid maju hanya setelah Kartu papannya lengkap, jadi tidak semua maju bersamaan.</td></tr>
+        <tr><td>Miskonsepsi menular</td><td>Di galeri papan, murid menilai satu hipotesis kelompok lain. Hipotesis tidak dinilai benar atau salah di Pertemuan 1, karena diuji di LKM 2 dan 3.</td></tr>
+        <tr><td>Tidak ada jejak individual</td><td>Jawaban tersimpan di laptop dan diunduh sebagai PDF. Fenomena dan Kartu ID disimpan sehingga LKM 2 sampai 7 menampilkan kartu "Fenomenamu kembali".</td></tr>
+      </tbody></table></div>
+    <div class="callout info"><b class="t">Forum di dunia nyata</b><p>Forum terbuka di laptop murid yang macet, tetapi diskusinya terjadi tatap muka di meja kelompok. Laptop menampilkan bantuan, waktu, dan mencatat hasilnya. Laptop teman tidak ikut berubah karena tidak ada server. Murid yang macet mengangkat Kartu ID dan berkata "Forum" agar teman berhenti sejenak.</p></div>
+  </article>
+
+  <article class="card" id="g-validasi" data-kind="Validasi">
+    <h2>7. Peta aspek validasi ahli</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Aspek</th><th>Bagaimana dipenuhi</th><th>Di mana diperiksa</th></tr></thead>
+      <tbody>
+        <tr><td><b>Kelayakan isi</b></td><td>Teori, rumus, dan contoh dari Modul Fisika XI KD 3.4 (Kemendikbud, 2020). Setiap LKM terikat TP-1 sampai TP-5. Kesalahan hitung pada modul PDF sudah dikoreksi (bagian 9).</td><td>Konfirmasi konsep tiap bab, tabel alur</td></tr>
+        <tr><td><b>Konstruksi konsep bertahap</b></td><td>Persamaan ditemukan siswa dari grafik data Virtual Lab, lalu dibuktikan atau dikonfirmasi. Setiap pertemuan menambah satu unsur: debit, kontinuitas, kelajuan dan tekanan, energi, ketinggian, gabungan, alat ukur.</td><td>Bagian 2, tabel data dan grafik di LKM</td></tr>
+        <tr><td><b>Bahasa</b></td><td>Bahasa Indonesia baku, kalimat pendek, satu tugas per pertanyaan. Istilah konsisten: kelajuan, debit, luas penampang, tekanan terukur. Koma desimal dan satuan SI.</td><td>Semua langkah LKM dan bab e-book</td></tr>
+        <tr><td><b>Kegrafikan</b></td><td>Sistem desain E-CIBL: latar langit, kartu putih membulat, ikon seragam, warna kolom tabel menurut jenis isian (diatur, dibaca, dihitung). Tata letak panel progres dan kanvas kerja untuk laptop, tetap terbaca di layar kecil.</td><td>Tampilan tiap LKM, bab, dan PDF</td></tr>
+        <tr><td><b>Kemasukakalan</b></td><td>Data kasus diperiksa secara fisis. Contoh: tinggi bukit Buring dipakai 38 m karena dengan 45 m tekanan akhir negatif berapa pun ukuran pipanya. Setiap topik memuat batas model (kekentalan, gesekan, turbulensi), dan LKM 4 menguji mitos "buka jendela saat badai".</td><td>LKM 1 babak 5 (papan dan konfirmasi), LKM 4 langkah 4, LKM 6 langkah 4</td></tr>
+        <tr><td><b>Kesinambungan</b></td><td>Setiap murid memegang satu fenomena dari LKM 1 sampai LKM 7, dan kartu "Fenomenamu kembali" di LKM 2 sampai 7 menunjukkan bagiannya. Hipotesis LKM 1 diuji di LKM 2 dan 3, persamaan LKM 3 dibuktikan di LKM 4, LKM 5 menambah ketinggian, LKM 6 menggabungkan, LKM 7 kembali ke lima fenomena awal. Setiap bab e-book ditutup jembatan ke pertemuan berikutnya.</td><td>Peta perjalanan di tiap LKM, akhir tiap bab</td></tr>
+        <tr><td><b>Keterikatan indikator pada sintaks</b></td><td>Setiap langkah berlabel fase dan kode indikator, dan label itu ikut tercetak di PDF.</td><td>Bagian 3, label di atas tiap langkah</td></tr>
+      </tbody></table></div>
+  </article>
+
+  <article class="card" id="g-kunci" data-kind="Kunci">
+    <h2>8. Kunci jawaban LKM</h2>
+    <p class="small muted"><span class="mj" data-tex="g = 10\ \mathrm{m/s^2}">g = 10 m/s²</span>. Isian numerik diterima dalam toleransi yang tertera di LKM (umumnya 1–3%, 5% untuk beda tinggi raksa yang sangat kecil). Kalimat rumpang diperiksa otomatis oleh tombol Periksa pilihan.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>LKM</th><th>Butir</th><th>Jawaban</th><th>Catatan</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Pemanasan 1 dan 2</td><td>C · B</td><td>Tekanan hidrostatis terbesar di dasar kolam; tekanan fluida diam ke segala arah, tegak lurus permukaan.</td></tr>
+        <tr><td>1</td><td>Misi A–D per fenomena</td><td>Lihat layar guru</td><td>Tabel <i>Kunci singkat per fenomena</i> di <span class="mono">lkm-1-guru.html</span> memuat jawaban pengamatan, data Virtual Lab, kesimpulan, kepingan, rumusan masalah (F1 C, F2 A, F3 D, F4 B, F5 C), dan variabel.</td></tr>
+        <tr><td>1</td><td>Data Virtual Lab ringkas</td><td class="mono">F1 V udara 50 · 40,1 · 14,4 mL; F2 turbulen mulai daya 4; F3 0,9 · 0,6 · 0,2; F4 <span class="mj" data-tex="v_2">v₂</span> 0,5 · 1 · 2 m/s; F5 20 · 17,89 · 15,49 m/s</td><td>F1 pada gaya 0, 5, 50 N, volume air tetap 50 mL. F5 untuk kolam yang dibiarkan turun pada <span class="mj" data-tex="t = 0">t = 0</span>, 10, 20 s.</td></tr>
+        <tr><td>1</td><td>Model fluida ideal</td><td>tak termampatkan · laminer · tidak kental · tunak</td><td>Penyempitan mempercepat aliran adalah akibat model, bukan ciri.</td></tr>
+        <tr><td>1</td><td>Hipotesis kelompok</td><td>H1 luas kecil → kelajuan besar · H2 udara cepat → tekanan kecil · H3 lumpur tinggi → aliran lambat</td><td>Tidak dinilai benar atau salah di Pertemuan 1. Alasan dinilai dengan rubrik.</td></tr>
+        <tr><td>2</td><td>Debit bukaan katup 3</td><td class="mono">0,0015 m³/s</td><td>15 L dalam 10 s.</td></tr>
+        <tr><td>2</td><td><span class="mj" data-tex="1\ \mathrm{cm^2} \times 1\ \mathrm{m/s}">1 cm² × 1 m/s</span></td><td class="mono">0,1 L/s</td><td>Nilai <span class="mj" data-tex="A_1v_1">A₁v₁</span> dalam satuan cm²·m/s, dikali 0,1, sama dengan debit gelas ukur dalam L/s.</td></tr>
+        <tr><td>2</td><td>Grafik <span class="mj" data-tex="v_2">v₂</span> terhadap <span class="mj" data-tex="1/A_2">1/A₂</span></td><td>lurus melalui nol, kemiringan 15 cm²·m/s</td><td>Sama dengan <span class="mj" data-tex="A_1v_1 = 20 \times 0{,}75 \rightarrow 1{,}5\ \mathrm{L/s}">A₁v₁ = 20 × 0,75 → 1,5 L/s</span>. Persamaan: B.</td></tr>
+        <tr><td>2</td><td>Prediksi <span class="mj" data-tex="v_2">v₂</span> dan perbandingan diameter</td><td class="mono">2,5 m/s · 4 kali</td><td></td></tr>
+        <tr><td>3</td><td>Tabel A (katup 4, <span class="mj" data-tex="A_2">A₂</span> <span class="mj" data-tex="20 \rightarrow 4">20 → 4</span>)</td><td class="mono"><span class="mj" data-tex="P_2">P₂</span>: 150 · 149,72 · 149,11 · 147,38 · 138 kPa</td><td>H2 didukung: tekanan turun saat kelajuan naik.</td></tr>
+        <tr><td>3</td><td>Kemiringan <span class="mj" data-tex="\Delta P">ΔP</span> terhadap <span class="mj" data-tex="\Delta(v^2)">Δ(v²)</span></td><td class="mono">air <span class="mj" data-tex="0{,}5\ \mathrm{kPa} = 500\ \mathrm{Pa}">0,5 kPa = 500 Pa</span> · minyak 400 Pa</td><td>Kemiringan = <span class="mj" data-tex="\tfrac{1}{2}\rho">½ρ</span>. Persamaan: B.</td></tr>
+        <tr><td>3</td><td><span class="mj" data-tex="P_2">P₂</span> uji (<span class="mj" data-tex="P_1">P₁</span> 150 kPa, <span class="mj" data-tex="v_1">v₁</span> 1, <span class="mj" data-tex="v_2">v₂</span> 4)</td><td class="mono">142,5 kPa</td><td></td></tr>
+        <tr><td>4</td><td>Langkah bukti</td><td><span class="mj" data-tex="\Delta V">ΔV</span> · <span class="mj" data-tex="- P_2\Delta V">−P₂ΔV</span> · sama dengan · perubahan energi kinetik · <span class="mj" data-tex="\rho \Delta V">ρΔV</span> · tidak berubah</td><td>Perbandingan dengan LKM 3: A.</td></tr>
+        <tr><td>4</td><td>Kemiringan grafik udara</td><td class="mono">0,645 Pa per (m²/s²)</td><td>= <span class="mj" data-tex="\tfrac{1}{2} \times 1{,}29">½ × 1,29</span>.</td></tr>
+        <tr><td>4</td><td><span class="mj" data-tex="\Delta P">ΔP</span>, gaya angkat, berat (60 m², 1.500 kg, 40 m/s)</td><td class="mono">1,032 kPa · 61,92 kN · 15 kN</td><td>Atap terangkat.</td></tr>
+        <tr><td>4</td><td>Angin kritis</td><td class="mono">19,69 m/s</td><td>Sekitar 71 km/jam.</td></tr>
+        <tr><td>4</td><td>Tekanan dalam saat jendela terbuka (30 m/s)</td><td class="mono">290,25 Pa</td><td>Klaim A dan B tidak didukung, C didukung.</td></tr>
+        <tr><td>5</td><td>Kemiringan <span class="mj" data-tex="v^2">v²</span> terhadap d</td><td class="mono"><span class="mj" data-tex="20\ \mathrm{m/s^2} = 2g">20 m/s² = 2g</span></td><td><span class="mj" data-tex="v = \sqrt{2gd}">v = √(2gd)</span>, tidak bergantung luas lubang.</td></tr>
+        <tr><td>5</td><td>Jarak pancaran terjauh (<span class="mj" data-tex="h_1 = 2\ \mathrm{m}">h₁ = 2 m</span>)</td><td class="mono">2 m pada <span class="mj" data-tex="h_2 = 1\ \mathrm{m}">h₂ = 1 m</span></td><td>Klaim Pak Budi tidak didukung.</td></tr>
+        <tr><td>5</td><td>Waktu mengisi ember 10 L</td><td class="mono">22,36 s</td><td><span class="mj" data-tex="v = 4{,}47\ \mathrm{m/s}">v = 4,47 m/s</span>, <span class="mj" data-tex="Q = 0{,}447\ \mathrm{L/s}">Q = 0,447 L/s</span>.</td></tr>
+        <tr><td>6</td><td>Kemiringan (<span class="mj" data-tex="P_1 - P_2">P₁ − P₂</span>) terhadap <span class="mj" data-tex="h_2">h₂</span></td><td class="mono"><span class="mj" data-tex="10\ \mathrm{kPa/m} = 10.000\ \mathrm{Pa/m}">10 kPa/m = 10.000 Pa/m</span></td><td>= <span class="mj" data-tex="\rho g">ρg</span>. Konversi: <span class="mj" data-tex="0{,}5v^2">0,5v²</span> kPa dan 10h kPa. Persamaan umum: C.</td></tr>
+        <tr><td>6</td><td>Kasus Buring: <span class="mj" data-tex="v_2">v₂</span>, <span class="mj" data-tex="P_2">P₂</span></td><td class="mono">8 m/s · −10 kPa</td><td>Menaikkan air memakan 380 kPa, mempercepat 30 kPa.</td></tr>
+        <tr><td>6</td><td>Pilihan A dan luas minimum</td><td class="mono">+14 kPa · 0,0241 m²</td><td>A layak. B tidak layak (<span class="mj" data-tex="P_2">P₂</span> makin negatif). C melanggar batasan anggaran. D mengurangi <span class="mj" data-tex="\rho gh">ρgh</span>, tetapi tandon harus tetap di atas permukiman.</td></tr>
+        <tr><td>7</td><td>Kemiringan kalibrasi</td><td class="mono">1,19 cm per (m²/s²)</td><td></td></tr>
+        <tr><td>7</td><td>Kelajuan limbah dan <span class="mj" data-tex="\Delta h">Δh</span> jika laporan benar</td><td class="mono">3,55 m/s · 0,0476 cm</td><td>Langkah bukti: <span class="mj" data-tex="2v_1">2v₁</span> · <span class="mj" data-tex="3v_1^2">3v₁²</span> · 18.900 Pa. Laporan pabrik tidak didukung.</td></tr>
+      </tbody></table></div>
+    <p class="small muted">Kunci latihan bertahap dan evaluasi e-book tampil otomatis di e-book setelah siswa menjawab.</p>
+  </article>
+
+  <article class="card" id="g-koreksi" data-kind="Koreksi">
+    <h2>9. Catatan koreksi dan penyesuaian data</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Sumber</th><th>Tertulis</th><th>Dipakai</th><th>Alasan</th></tr></thead>
+      <tbody>
+        <tr><td>Modul PDF, contoh soal Bernoulli (pipa naik 1,2 m)</td><td>4.080 Pa</td><td>4.518,75 Pa</td><td>Hitung ulang: <span class="mj" data-tex="12.300 + 4.500 - 281{,}25 - 12.000">12.300 + 4.500 − 281,25 − 12.000</span>. Dipakai sebagai Contoh 6.1.</td></tr>
+        <tr><td>Modul PDF, latihan KB 1 nomor 2</td><td>17,6 L/s</td><td>1,76 L/s</td><td>1,056 m³ dalam 600 s. Dipakai sebagai latihan Evaluasi nomor 2.</td></tr>
+        <tr><td>Modul PDF, evaluasi nomor 9</td><td>kunci 0,16 m/s</td><td>2,04 m/s</td><td>Hitung ulang venturimeter raksa. Dipakai sebagai soal Evaluasi nomor 6.</td></tr>
+        <tr><td>Modul PDF, evaluasi nomor 10</td><td>244,9 m/s</td><td>204,9 m/s</td><td><span class="mj" data-tex="v^2 = 40.000 + 2.000">v² = 40.000 + 2.000</span>. Dipakai sebagai soal Evaluasi nomor 7.</td></tr>
+        <tr><td>Modul ajar, kasus Buring</td><td>tinggi 45 m</td><td>38 m</td><td>Dengan 45 m, <span class="mj" data-tex="P_2">P₂</span> negatif berapa pun luas pipanya (<span class="mj" data-tex="450\ \mathrm{kPa} &gt; 400\ \mathrm{kPa}">450 kPa &gt; 400 kPa</span>), jadi siswa tidak dapat menemukan solusi dengan memperbesar pipa.</td></tr>
+        <tr><td>Modul ajar, solusi Buring</td><td><span class="mj" data-tex="P_2">P₂</span> sekitar +20 kPa</td><td>+14 kPa (<span class="mj" data-tex="A_2 = 0{,}04\ \mathrm{m^2}">A₂ = 0,04 m²</span>)</td><td>Angka menyesuaikan tinggi 38 m. Kesimpulannya sama: pipa atas diperbesar.</td></tr>
+        <tr><td>Saran mitigasi umum</td><td>"Buka jendela saat badai"</td><td>Dijadikan klaim yang diuji di LKM 4</td><td>Lembaga kebencanaan seperti FEMA menyebutnya mitos. Virtual Lab menunjukkan gaya angkat bertambah.</td></tr>
+      </tbody></table></div>
+  </article>
+
+  <article class="card" id="g-embed" data-kind="Sematan">
+    <h2>10. Berkas dan cara menyematkan</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Berkas</th><th>Isi</th><th>Untuk</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">lkm-1.html</td><td>Permainan Detektif Fluida (Pertemuan 1). Waktu diatur dengan <span class="mono">?baca=60&amp;paham=240&amp;forum=180</span></td><td>Siswa, Pertemuan 1</td></tr>
+        <tr><td class="mono">lkm-1-guru.html</td><td>Layar guru: pengatur waktu babak, tautan murid, skor papan, kunci singkat, pratinjau berkas</td><td>Guru, jangan diberikan ke siswa</td></tr>
+        <tr><td class="mono">lkm-2.html … lkm-7.html</td><td>Satu LKM per berkas</td><td>Siswa, per pertemuan</td></tr>
+        <tr><td class="mono">ebook-bab-1.html … ebook-bab-7.html</td><td>Satu bab e-book per berkas</td><td>Siswa, per pertemuan</td></tr>
+        <tr><td class="mono">ebook-evaluasi.html</td><td>Latihan, evaluasi, daftar periksa diri</td><td>Siswa, Pertemuan 8</td></tr>
+        <tr><td class="mono">ebook.html · lkm-semua.html</td><td>Semua bab · LKM 2 sampai 7 dalam satu berkas</td><td>Siswa (opsional)</td></tr>
+        <tr><td class="mono">lkm-guru.html · panduan-guru.html</td><td>Memuat halaman ini</td><td>Guru dan validator, jangan diberikan ke siswa</td></tr>
+        <tr><td class="mono">pantau-kelas.html</td><td>Tabel kemajuan setiap kelompok secara langsung, dengan tombol Lihat untuk membuka LKM kelompok tanpa bisa mengubahnya</td><td>Guru, butuh mode live</td></tr>
+        <tr><td class="mono">ecibl-live.config.js · supabase-setup.sql · SUPABASE.md</td><td>Sambungan Supabase untuk mode live, skrip tabel, dan panduan pemasangan</td><td>Pengelola website</td></tr>
+      </tbody></table></div>
+    <ol>
+      <li>Unggah berkas HTML ke hosting website kelas, lalu sematkan dengan iframe. Jika memakai atribut <span class="mono">sandbox</span>, izinkan <span class="mono">allow-scripts allow-same-origin allow-downloads allow-modals</span>. Tanpa izin itu, tombol unduh dan cetak tidak bekerja.</li>
+      <li>Berkas LKM sebaiknya diunggah ke alamat website yang sama, karena fenomena dan Kartu ID dari LKM 1 dibaca ulang oleh LKM 2 sampai 7 lewat penyimpanan peramban.</li>
+      <li>Jawaban tersimpan di peramban laptop yang dipakai. Jika siswa berganti laptop atau menghapus data peramban, draf hilang, jadi minta siswa mengunduh PDF di akhir setiap pertemuan.</li>
+      <li>Unduh PDF langsung membutuhkan internet (pustaka html2pdf dimuat dari jsDelivr). Jika gagal, jendela cetak terbuka dan siswa memilih "Simpan sebagai PDF".</li>
+      <li>Sketsa rancangan di LKM 2, 5, dan 6 tidak lagi digambar di layar. Siswa menggambar di kertas, memotretnya, lalu mengunggah PNG, JPEG, atau HEIC. Gambar diperkecil otomatis agar muat di penyimpanan peramban dan ikut tercetak di PDF. Foto HEIC dari iPhone diubah menjadi JPEG dengan pustaka heic2any dari jsDelivr, jadi langkah ini butuh internet.</li>
+    </ol>
+    <h3>Mode live (opsional)</h3>
+    <p>Bila website kelas sudah disambungkan ke Supabase, laptop-laptop dalam satu kelompok bisa mengisi LKM bersama seperti dokumen bersama. Langkah pemasangannya ada di <span class="mono">SUPABASE.md</span>. Tanpa sambungan, semua LKM tetap bekerja offline seperti biasa.</p>
+    <ul>
+      <li><b>LKM 2 sampai 7.</b> Semua isian, pilihan, baris tabel, petunjuk yang dibuka, identitas kelompok, dan gambar rancangan muncul di laptop anggota lain dalam satu sampai dua detik. Kotak yang sedang diisi teman diberi garis putus-putus jingga dan nama pengisinya, lalu terkunci sebentar agar tidak saling menimpa.</li>
+      <li><b>LKM 1.</b> Jawaban misi tetap milik masing-masing murid. Yang dibagi hanya isian kelompok: nomor dan nama kelompok, nama anggota, pembagian fenomena, waktu mulai rolling, papan kelompok, hipotesis, dan galeri. Saat seorang murid membuka forum, laptop teman ikut menampilkan panggilan forum.</li>
+      <li><b>Cara bergabung.</b> Di LKM 1, laptop tersambung sendiri setelah murid mengisi nama, kelas, nomor kelompok, dan Kartu ID. LKM 2 sampai 7 memakai identitas yang sama secara otomatis. Murid juga bisa mengisi kartu Kerja bareng kelompok di bagian atas LKM, atau website mengirim identitas lewat alamat, misalnya <span class="mono">lkm-2.html?kelas=XI-3&amp;kelompok=2&amp;nama=Rani&amp;id=1</span>.</li>
+      <li><b>Saat internet putus.</b> Jawaban tetap tersimpan di laptop dan dikirim sendiri begitu tersambung lagi. PDF tetap menjadi bukti kerja yang dikumpulkan.</li>
+      <li><b>Pantau kelas.</b> Buka <span class="mono">pantau-kelas.html</span>, tulis kelas, lalu tekan Tampilkan. Murid melihat tanda Guru memantau saat guru membuka LKM kelompok mereka.</li>
+      <li><b>Keamanan.</b> Kunci yang dipasang di website adalah kunci publik, sehingga orang yang tahu alamat proyek bisa membaca jawaban. Cukup tulis nama panggilan, jangan data pribadi lain, dan hapus data kelas setelah semester selesai dengan perintah di akhir <span class="mono">supabase-setup.sql</span>.</li>
+    </ul>
+    <div class="formula"><span class="name">Contoh kode sematan</span><div class="eqline no-mj">&lt;iframe src="lkm-1.html" width="100%" height="900" style="border:0" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"&gt;&lt;/iframe&gt;</div></div>
+  </article>
+</section>
+
+<footer class="foot">Materi fisika mengacu pada Modul Fisika XI KD 3.4 Fluida Dinamis (Kemendikbud, 2020). Sintaks CIBL mengacu pada Chen &amp; Chen (2025) dan siklus inkuiri Pedaste et al. (2015). Data kasus disederhanakan untuk pembelajaran.</footer>
+</main>
+</div>
+</div>
+<script>
+(function(){
+"use strict";
+const G=10;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+/* angka alat ukur: koma desimal tanpa pemisah ribuan, supaya mudah disalin ke tabel */
+const fmtR=(x,d=2)=>Number.isFinite(x)?(Math.abs(x)<Math.pow(10,-d)/2?0:x).toFixed(d).replace('-','−').replace('.',','):'–';
+const fmtS=(x,s=3)=>{if(!Number.isFinite(x))return '–';if(Math.abs(x)<1e-12)return '0';return String(Number(x.toPrecision(s))).replace('-','−').replace('.',',')};
+const num=s=>{let t=String(s==null?'':s).trim().replace(/\s/g,'').replace(/[−–]/g,'-');if(t.includes('.')&&t.includes(','))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(',','.');const v=parseFloat(t);return Number.isFinite(v)?v:NaN};
+const within=(v,a,rel,abs)=>Number.isFinite(v)&&Number.isFinite(a)&&Math.abs(v-a)<=Math.max(Math.abs(a)*rel,abs||1e-9);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hook=(...a)=>{const h=window.ECIBL&&window.ECIBL.onChange;if(h)try{h(...a)}catch(e){console.warn(e)}};
+/* mode pantau guru (?pantau=1): jawaban kelompok hanya ditampilkan, tidak disimpan di laptop guru */
+const MEMLS=/[?&]pantau=1(&|$)/.test(location.search)?new Map():null;
+const LS={get(k){if(MEMLS)return MEMLS.has(k)?MEMLS.get(k):null;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(MEMLS){MEMLS.set(k,String(v));return}try{localStorage.setItem(k,v)}catch(e){}},del(k){if(MEMLS){MEMLS.delete(k);return}try{localStorage.removeItem(k)}catch(e){}}};
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+
+/* ---------- ikon (gaya Lucide) ---------- */
+const IC={check:'<path d="M20 6 9 17l-5-5"/>',arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+ printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
+ bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+ flask:'<path d="M10 2v7.5a2 2 0 0 1-.2.9L4.7 20.6a1 1 0 0 0 .9 1.4h12.8a1 1 0 0 0 .9-1.4l-5.1-10.2a2 2 0 0 1-.2-.9V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+ award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ pencil:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',scale:'<path d="M12 3v18"/><path d="M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0Z"/><path d="m19 7-3 7a3 3 0 0 0 6 0Z"/>',
+ chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+ table:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>'};
+const icon=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';
+/* maskot Tirta: hanya dipakai sebagai logo */
+function tirta(w){return '<svg viewBox="0 0 100 112" width="'+(w||56)+'" aria-hidden="true"><defs><radialGradient id="tg" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="#9AD8FF"/><stop offset=".6" stop-color="#3B9BF2"/><stop offset="1" stop-color="#1D5FD1"/></radialGradient></defs>'+
+ '<path d="M50 4C50 4 13 47 13 72a37 37 0 0 0 74 0C87 47 50 4 50 4Z" fill="url(#tg)"/><ellipse cx="33" cy="52" rx="6" ry="11" fill="#fff" opacity=".55" transform="rotate(25 33 52)"/>'+
+ '<circle cx="38" cy="72" r="6" fill="#0F172A"/><circle cx="62" cy="72" r="6" fill="#0F172A"/><circle cx="40" cy="70" r="2" fill="#fff"/><circle cx="64" cy="70" r="2" fill="#fff"/>'+
+ '<ellipse cx="29" cy="84" rx="6" ry="3.5" fill="#FDA4AF" opacity=".8"/><ellipse cx="71" cy="84" rx="6" ry="3.5" fill="#FDA4AF" opacity=".8"/><path d="M42 86q8 8 16 0" stroke="#0F172A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'}
+window.ECIBL={tirta,icon,fmt};
+function decorate(){$$('i[data-ic]').forEach(i=>{i.outerHTML=icon(i.dataset.ic)});$$('.tirta-svg').forEach(s=>{s.innerHTML=tirta(+s.dataset.w||56)})}
+
+/* ---------- sintaks CIBL ---------- */
+const PHASE={
+ CPO:{n:'Mengamati fenomena',en:'Contextual Phenomenon Observation',b:'Pengamat Teliti',ic:'eye'},
+ CPI:{n:'Merumuskan masalah',en:'Collaborative Problem Identification',b:'Penanya Tajam',ic:'search'},
+ CHF:{n:'Menyusun hipotesis',en:'Collaborative Hypothesis Framing',b:'Perancang Dugaan',ic:'bulb'},
+ CVM:{n:'Memodelkan di Virtual Lab',en:'Collaborative Virtual Modelling',b:'Perancang Model',ic:'pencil'},
+ EBI:{n:'Menyelidiki dengan bukti',en:'Evidence-Based Investigation',b:'Pengumpul Bukti',ic:'flask'},
+ CSE:{n:'Mengevaluasi solusi',en:'Collaborative Solution Evaluation',b:'Pengambil Keputusan',ic:'scale'},
+ RSC:{n:'Mengomunikasikan dan merefleksi',en:'Reflective Scientific Communication',b:'Komunikator Sains',ic:'chat'}};
+const ORDER=['CPO','CPI','CHF','CVM','EBI','CSE','RSC'];
+const IND={CPO:['SL-1.1','SL-1.6','PS-1.1'],CPI:['SL-2.1','PS-1.5'],CHF:['SL-1.5','PS-2.1','PS-2.2'],CVM:['SL-1.2','PS-1.3','PS-1.4'],
+  EBI:['SL-2.4','PS-3','PS-4'],CSE:['SL-3.5','PS-5.2','PS-5.3'],RSC:['SL-3.2','SL-3.3','SL-3.4','PS-5.1']};
+const ROAD=['Permainan detektif: lima fenomena, model fluida ideal, dan hipotesis awal','Debit dan hubungan luas penampang dengan kelajuan','Hubungan kelajuan dengan tekanan pada pipa mendatar','Bukti matematis hubungan itu dan kasus atap rumah','Kelajuan dan jarak pancaran air dari tandon bocor','Pengaruh ketinggian: persamaan lengkap untuk kasus Buring','Sidang ilmiah: keputusan berbasis bukti'];
+const TYPE={set:'diatur',read:'dibaca',calc:'dihitung',text:''};
+
+/* ---------- pembangun komponen dari markup ringkas ---------- */
+function expand(){
+  $$('.phasebar').forEach(pb=>{const on=(pb.dataset.on||'').split(',');
+    pb.innerHTML='<span class="cap">Fase CIBL pertemuan ini</span><ol>'+ORDER.map(p=>'<li'+(on.includes(p)?' class="on"':'')+' title="'+PHASE[p].en+'"><b>'+p+'</b><span>'+PHASE[p].n+'</span></li>').join('')+'</ol>'});
+  $$('article.step[data-title]').forEach(s=>{const h=document.createElement('div');h.className='step-head';
+    h.innerHTML='<span class="step-no"></span><div><div class="cap phase-lab"></div><h3>'+s.dataset.title+'</h3><div class="pills inds"></div></div>';s.prepend(h)});
+  $$('.q[data-id]').forEach(q=>{const id=q.dataset.id,b=document.createElement('div');b.className='qblock';
+    const field=q.hasAttribute('data-line')?'<input type="text" id="'+id+'">':'<textarea id="'+id+'"'+(q.hasAttribute('data-short')?' class="short"':'')+'></textarea>';
+    b.innerHTML='<label class="qlabel" for="'+id+'"><span class="qno"></span>'+q.innerHTML+'</label>'+field;
+    if(q.dataset.ph)$('#'+id,b).placeholder=q.dataset.ph;q.replaceWith(b)});
+  $$('select[data-o]').forEach(s=>{s.innerHTML='<option value="">pilih…</option>'+s.dataset.o.split('|').map(o=>'<option>'+o+'</option>').join('');if(!s.getAttribute('aria-label'))s.setAttribute('aria-label','pilihan')});
+  $$('.check[data-id]').forEach(c=>{const lab=c.innerHTML.trim();
+    c.innerHTML=(lab?'<span class="clabel">'+lab+'</span>':'')+'<input type="text" inputmode="decimal" id="'+c.dataset.id+'" data-ans="'+c.dataset.ans+'"'+(c.dataset.tol?' data-tol="'+c.dataset.tol+'"':'')+' aria-label="'+(plain(lab)||'jawaban')+'"><span class="unit">'+(c.dataset.unit||'')+'</span><button class="btn sm sec" type="button">Cek</button><span class="fb" aria-live="polite"></span>'});
+  $$('.mcq[data-o]').forEach(m=>{const L='ABCDE',opts=m.dataset.o.split('|');m.classList.add('qblock');
+    m.innerHTML='<p class="qlabel"><span class="qno"></span>'+m.innerHTML+'</p><div class="opts">'+opts.map((o,i)=>'<button type="button" class="opt" data-opt="'+L[i]+'">'+L[i]+'. '+o+'</button>').join('')+'</div>'+(m.dataset.why?'<p class="why" hidden>'+m.dataset.why+'</p>':'')});
+  $$('.hint').forEach(h=>{if($('button',h))return;const t=h.innerHTML;h.innerHTML='<button type="button">'+icon('bulb')+' Kartu bantuan'+(h.closest('.mission')?' <span class="cost">(−5 XP)</span>':'')+'</button><p hidden>'+t+'</p>'});
+  $$('.cer[data-id]').forEach(c=>{const id=c.dataset.id;c.classList.add('qblock');
+    c.innerHTML='<p class="qlabel"><span class="qno"></span>'+c.innerHTML+'</p><div class="cer-grid">'+
+      '<label>Klaim<small>Jawaban atau keputusan kalian</small><textarea id="'+id+'-k"></textarea></label>'+
+      '<label>Bukti<small>Data, grafik, atau hasil hitung yang mendukung</small><textarea id="'+id+'-b"></textarea></label>'+
+      '<label>Penalaran<small>Konsep fisika yang menghubungkan bukti dengan klaim</small><textarea id="'+id+'-p"></textarea></label></div>'});
+  $$('.upimg[id]').forEach(el=>{if(el.firstChild)return;el.innerHTML='<label class="updrop" tabindex="0" style="min-height:'+(+el.dataset.h||200)+'px"><input type="file" accept="image/png,image/jpeg,image/heic,image/heif,.png,.jpg,.jpeg,.heic,.heif" class="upfile"><span class="upempty">'+icon('plus')+'<b>Unggah foto rancangan</b><span class="small muted">PNG, JPEG, atau HEIC. Klik kotak ini atau seret berkas ke sini.</span></span><img class="upview" alt="Rancangan yang diunggah" hidden></label><div class="btnrow upbar" hidden><button type="button" class="btn sm ghost" data-up="ganti">Ganti gambar</button><button type="button" class="btn sm ghost" data-up="hapus">Hapus gambar</button></div><p class="small muted upmsg" aria-live="polite"></p>'});
+  $$('.qblock.sc').forEach(b=>{const d=document.createElement('div');d.className='btnrow';d.innerHTML='<button type="button" class="btn sm sec sc-btn">Periksa pilihan</button><span class="fb" aria-live="polite"></span>';b.appendChild(d)});
+  $$('table.dt[data-cols]').forEach(t=>{const cols=JSON.parse(t.dataset.cols);t._cols=cols;
+    t.innerHTML='<thead><tr><th class="num">No</th>'+cols.map(c=>'<th class="t-'+c[2]+'">'+c[1]+(TYPE[c[2]]?'<small>'+TYPE[c[2]]+'</small>':'')+'</th>').join('')+'</tr></thead><tbody></tbody>';
+    const w=document.createElement('div');w.className='dtwrap';t.parentNode.insertBefore(w,t);const tb=document.createElement('div');tb.className='tbl';tb.appendChild(t);w.appendChild(tb);
+    const bar=document.createElement('div');bar.className='btnrow';
+    bar.innerHTML=(t.hasAttribute('data-fixed')?'':'<button type="button" class="btn sm ghost addrow">'+icon('plus')+' Tambah baris</button>')+(cols.some(c=>c[2]==='read'||c[2]==='calc')?'<button type="button" class="btn sm sec checkrows">Periksa data</button>':'')+'<span class="fb" aria-live="polite"></span>';w.appendChild(bar)});
+  $$('.jejak[data-now]').forEach(j=>{const now=+j.dataset.now;j.innerHTML='<h4>'+icon('route')+' Peta perjalanan</h4><ol>'+ROAD.map((t,i)=>'<li class="'+(i+1<now?'done':i+1===now?'now':'')+'"><span>LKM '+(i+1)+'</span><span>'+t+'</span></li>').join('')+'</ol>'});
+  fenku();
+  $$('details.konf').forEach(d=>{const s=$('summary',d);if(s&&!$('.ic',s))s.insertAdjacentHTML('afterbegin',icon('lock'))});
+  // nomor soal berurutan per bagian
+  $$('section[data-route]').forEach(sec=>{let n=0;$$('.qno',sec).forEach(q=>{if(!q.textContent.trim())q.textContent=++n})});
+}
+
+/* ---------- canvas ---------- */
+function fitCanvas(c,h){const dpr=Math.min(window.devicePixelRatio||1,2);const w=c.clientWidth||700;c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x,w,h}}
+function loop(cv,h,draw,sec){let g=null,last=performance.now(),running=false;
+  function f(now){running=false;if(!cv.isConnected)return;if(!cv.clientWidth){last=now;setTimeout(()=>{if(!running){running=true;requestAnimationFrame(f)}},400);return}
+    if(!g||Math.abs(g.w-cv.clientWidth)>2)g=fitCanvas(cv,h);const dt=Math.min(.05,(now-last)/1000);last=now;draw(g,dt);if(!reduce){running=true;requestAnimationFrame(f)}}
+  const kick=()=>{if(!running){running=true;requestAnimationFrame(f)}};kick();sec&&sec.addEventListener('ecibl:show',()=>{g=null;kick()});addEventListener('resize',()=>{g=null;kick()});return kick}
+const F=w=>(w||600)+' 12px '+(css('--f-sans')||'sans-serif');
+
+/* ---------- Virtual Lab: perangkat bersama ---------- */
+function labShell(root,title,note){root.innerHTML='<div class="lab-head">'+icon('flask')+'<b>Virtual Lab · '+title+'</b>'+(note?'<span class="small muted">'+note+'</span>':'')+'</div><canvas aria-hidden="true"></canvas><div class="controls"></div><div class="readouts"></div>';
+  return {cv:$('canvas',root),ctr:$('.controls',root),ros:$('.readouts',root)}}
+function slider(box,o){const w=document.createElement('label');w.className='ctl';
+  w.innerHTML='<span class="ctl-l"><span>'+o.label+'</span><output></output></span><input type="range" min="'+o.min+'" max="'+o.max+'" step="'+o.step+'" value="'+o.value+'">';box.appendChild(w);
+  const i=$('input',w),op=$('output',w);const show=()=>{op.textContent=fmtR(+i.value,o.dec||0)+(o.unit?' '+o.unit:'')};i.addEventListener('input',show);show();return i}
+function seg(box,label,opts,val,on){const w=document.createElement('div');w.className='ctl';
+  w.innerHTML='<span class="ctl-l"><span>'+label+'</span></span><div class="seg" role="group" aria-label="'+label+'">'+opts.map(([v,t])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(v===val)+'">'+t+'</button>').join('')+'</div>';box.appendChild(w);
+  const st={value:val};$$('button',w).forEach(b=>b.addEventListener('click',()=>{st.value=b.dataset.v;$$('button',w).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));on&&on()}));return st}
+function button(box,label,fn){const b=document.createElement('button');b.type='button';b.className='btn sm sec';b.innerHTML=label;b.addEventListener('click',fn);let r=$('.lab-btns',box);if(!r){r=document.createElement('div');r.className='lab-btns';box.appendChild(r)}r.appendChild(b);return b}
+function readouts(box,items){box.innerHTML=items.map(([k,l])=>'<div class="ro"><span>'+l+'</span><b data-out="'+k+'">–</b></div>').join('')}
+const setro=(root,k,v)=>$$('[data-out="'+k+'"]',root).forEach(e=>e.textContent=v);
+function dial(x,cx,cy,r,frac,lab){x.save();x.fillStyle='#fff';x.strokeStyle='#0F172A';x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.stroke();
+  x.strokeStyle='#94A3B8';x.lineWidth=1.2;for(let i=0;i<=10;i++){const a=Math.PI*(.75+1.5*i/10);x.beginPath();x.moveTo(cx+Math.cos(a)*(r-3),cy+Math.sin(a)*(r-3));x.lineTo(cx+Math.cos(a)*(r-7),cy+Math.sin(a)*(r-7));x.stroke()}
+  const a=Math.PI*(.75+1.5*Math.max(0,Math.min(1,frac)));x.strokeStyle='#DC2626';x.lineWidth=2.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*(r-6),cy+Math.sin(a)*(r-6));x.stroke();
+  x.fillStyle='#0F172A';x.beginPath();x.arc(cx,cy,3,0,7);x.fill();if(lab){x.font=F(700);x.textAlign='center';x.fillText(lab,cx,cy-r-6);x.textAlign='left'}x.restore()}
+function arrow(x,x1,y1,x2,y2,col,w){x.save();x.strokeStyle=x.fillStyle=col;x.lineWidth=w||2.5;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1),s=7+(w||2.5);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-s*Math.cos(a-.45),y2-s*Math.sin(a-.45));x.lineTo(x2-s*Math.cos(a+.45),y2-s*Math.sin(a+.45));x.closePath();x.fill();x.restore()}
+
+/* ---------- model fisis tiap lab (dipakai tampilan dan pemeriksa tabel) ---------- */
+const VISC={air:.9,lumpur:.6,madu:.2};
+const MODEL={
+  flow:p=>{const f=String(p.fluida||'air').toLowerCase(),r=f.includes('madu')?.2:f.includes('lumpur')?.6:.9,vc=.2*p.lvl;return {vc,ve:vc*r}},
+  press:p=>{const Vu=50*101.3/(101.3+5*p.F);return {P:5*p.F,Vu,Va:50,V:String(p.isi||'udara').toLowerCase().trim()==='air'?50:Vu}},
+  pipe:p=>{const rho=p.rho||1000,A1=20,Q=.5*p.k,v1=10*Q/A1,v2=10*Q/p.A2;return {Q,V:10*Q,t:10,v1,v2,P1:150,P2:150-.5*rho*(v2*v2-v1*v1)/1000}},
+  tank:p=>{const d=p.h1-p.h2,v=Math.sqrt(2*G*Math.max(0,d)),t=Math.sqrt(2*Math.max(0,p.h2)/G);return {d,v,t,x:v*t,V:(p.a||1)*v}},
+  rise:p=>{const A2=p.A2||20,v1=.25*p.k,v2=5*p.k/A2;return {v1,v2,P1:250,P2:250+.5*(v1*v1-v2*v2)-G*p.h2}},
+  roof:p=>({Pa:-.645*p.v*p.v,Pd:p.jendela==='terbuka'?.3225*p.v*p.v:0}),
+  mano:p=>({dh:p.v1*p.v1*1000*3/(2*12600*G)*100})
+};
+
+/* Lab 1a: aliran fluida dalam pipa (kekentalan dan pola aliran) */
+function labFlow(root,sec){const {cv,ctr,ros}=labShell(root,'Aliran dalam pipa','Sensor kelajuan dipasang di tengah pipa dan di dekat dinding.');
+  const fl=seg(ctr,'Jenis fluida',[['air','Air'],['lumpur','Air berlumpur'],['madu','Madu']],'air',up),lv=slider(ctr,{label:'Daya pompa',min:1,max:5,step:1,value:2,unit:''});
+  readouts(ros,[['vc','Kelajuan lapisan tengah'],['ve','Kelajuan lapisan dekat dinding'],['pola','Pola aliran']]);
+  const P=[];for(let i=0;i<140;i++)P.push({x:Math.random(),s:Math.random()*2-1,j:0});
+  const turb=()=>fl.value==='air'&&+lv.value>=4;
+  function up(){const m=MODEL.flow({fluida:fl.value,lvl:+lv.value});setro(root,'vc',fmtR(m.vc)+' m/s');setro(root,'ve',fmtR(m.ve)+' m/s');setro(root,'pola',turb()?'Berputar-putar, tidak teratur':'Berlapis-lapis, teratur');kick()}
+  lv.addEventListener('input',up);
+  const kick=loop(cv,220,({x,w,h},dt)=>{const cy=h/2,R=Math.min(70,h*.32),r=VISC[fl.value],vc=.2*+lv.value,T=turb();
+    x.clearRect(0,0,w,h);x.fillStyle=fl.value==='air'?'#CFE8FF':fl.value==='lumpur'?'#E7D3B5':'#F6D58E';x.fillRect(0,cy-R,w,2*R);
+    x.strokeStyle='#0F172A';x.lineWidth=3;x.beginPath();x.moveTo(0,cy-R);x.lineTo(w,cy-R);x.moveTo(0,cy+R);x.lineTo(w,cy+R);x.stroke();
+    x.fillStyle=fl.value==='air'?'#2563EB':fl.value==='lumpur'?'#7C4A1E':'#B45309';
+    P.forEach(p=>{let v=vc*(1-(1-r)*p.s*p.s);if(T){p.j+=(Math.random()-.5)*.6;p.j*=.92;p.s=Math.max(-.97,Math.min(.97,p.s+p.j*dt*5));v*=1+.25*Math.sin(p.x*40+p.s*6)}
+      if(!reduce)p.x+=v*dt*.18;if(p.x>1){p.x-=1;p.s=Math.random()*2-1}x.beginPath();x.arc(p.x*w,cy+p.s*R*.95,2.6,0,7);x.fill()});
+    const sx=w*.78;x.fillStyle='#0F172A';x.font=F(700);
+    [[0,'sensor tengah'],[.93,'sensor dinding']].forEach(([s,l],i)=>{const y=cy-s*R;x.fillStyle='#111';x.beginPath();x.arc(sx,y,5,0,7);x.fill();x.fillText(l,sx+9,y+(i?14:-8))});
+  },sec);up()}
+
+/* Lab 1b: suntikan tertutup (kemampatan) */
+function labPress(root,sec){const {cv,ctr,ros}=labShell(root,'Suntikan tertutup','Luas penghisap 2 cm². Ujung suntikan ditutup rapat.');
+  const isi=seg(ctr,'Isi suntikan',[['udara','Udara'],['air','Air']],'udara',up),f=slider(ctr,{label:'Gaya dorong pada penghisap',min:0,max:100,step:5,value:0,unit:'N'});
+  readouts(ros,[['F','Gaya dorong'],['P','Tambahan tekanan'],['V','Volume isi']]);
+  function up(){const m=MODEL.press({isi:isi.value,F:+f.value});setro(root,'F',fmtR(+f.value,0)+' N');setro(root,'P',fmtR(m.P,0)+' kPa');setro(root,'V',fmtR(m.V,1)+' mL');kick()}
+  f.addEventListener('input',up);
+  const kick=loop(cv,190,({x,w,h})=>{const m=MODEL.press({isi:isi.value,F:+f.value}),cy=h/2,L=Math.min(w*.7,520),x0=(w-L)/2+40,H=58,len=L*m.V/50;
+    x.clearRect(0,0,w,h);x.strokeStyle='#0F172A';x.lineWidth=3;x.strokeRect(x0,cy-H/2,L,H);x.fillStyle='#0F172A';x.fillRect(x0-16,cy-6,16,12);
+    x.fillStyle=isi.value==='air'?'#93C5FD':'#E0F2FE';x.fillRect(x0+2,cy-H/2+2,len-2,H-4);
+    if(isi.value==='udara'){x.fillStyle='#64748B';for(let i=0;i<40;i++){const px=x0+6+((i*37)%97)/97*(len-12),py=cy-H/2+6+((i*53)%89)/89*(H-12);x.beginPath();x.arc(px,py,1.8,0,7);x.fill()}}
+    x.fillStyle='#334155';x.fillRect(x0+len,cy-H/2+2,8,H-4);x.fillRect(x0+len+8,cy-4,L-len+30,8);x.fillRect(x0+L+38,cy-24,8,48);
+    if(+f.value>0)arrow(x,x0+L+110,cy,x0+L+52,cy,'#DC2626',3);
+    x.fillStyle='#0F172A';x.font=F(600);for(let i=0;i<=5;i++){const px=x0+L*i/5;x.fillRect(px,cy+H/2,1.5,6);x.fillText(String(i*10),px-6,cy+H/2+18)}x.fillText('mL',x0+L+10,cy+H/2+18)
+  },sec);up()}
+
+/* Lab 2-3: pipa mendatar yang menyempit */
+function labPipe(root,sec){const ctl=(root.dataset.ctl||'k,A2').split(','),show=(root.dataset.show||'v').split(',');
+  const {cv,ctr,ros}=labShell(root,'Pipa mendatar','A₁ = 20 cm². Sensor 1 di bagian lebar, sensor 2 di bagian sempit.');
+  const k=slider(ctr,{label:'Bukaan katup',min:1,max:5,step:1,value:+(root.dataset.k||2),unit:''});
+  const a2=ctl.includes('A2')?slider(ctr,{label:'Luas penampang sempit A₂',min:4,max:20,step:1,value:+(root.dataset.a2||10),unit:'cm²'}):{value:root.dataset.a2||10,addEventListener(){}};
+  const fl=ctl.includes('fluid')?seg(ctr,'Fluida',[['air','Air (ρ = 1000 kg/m³)'],['minyak','Minyak (ρ = 800 kg/m³)']],'air',up):{value:'air'};
+  const items=[];if(show.includes('v'))items.push(['v1','Sensor kelajuan v₁'],['v2','Sensor kelajuan v₂']);if(show.includes('P'))items.push(['P1','Manometer P₁'],['P2','Manometer P₂']);if(show.includes('V'))items.push(['V','Gelas ukur: volume'],['t','Stopwatch: waktu tampung']);
+  readouts(ros,items);let fill=0,filling=0,last=null;
+  if(show.includes('V'))button(ctr,icon('flask')+' Tampung air selama 10 s',()=>{fill=0;filling=1;setro(root,'V','mengisi…');setro(root,'t','…')});
+  const m=()=>MODEL.pipe({k:+k.value,A2:+a2.value,rho:fl.value==='minyak'?800:1000});
+  function up(){const r=m(),key=k.value+'|'+a2.value;if(key!==last){fill=0;filling=0;last=key;setro(root,'V','–');setro(root,'t','–')}
+    setro(root,'v1',fmtR(r.v1)+' m/s');setro(root,'v2',fmtR(r.v2)+' m/s');setro(root,'P1',fmtR(r.P1)+' kPa');setro(root,'P2',fmtR(r.P2)+' kPa');kick()}
+  k.addEventListener('input',up);a2.addEventListener('input',up);
+  const parts=[];for(let i=0;i<150;i++)parts.push({x:Math.random(),s:Math.random()*2-1});
+  const kick=loop(cv,show.includes('P')?270:show.includes('V')?260:220,({x,w,h},dt)=>{const r=m(),A1=20,A2=+a2.value,cup=show.includes('V'),end=cup?.8:1,cy=show.includes('P')?h*.66:cup?h*.3:h*.5,R1=Math.min(42,cup?h*.15:h*.17);
+    const sm=t=>t<0?0:t>1?1:(1-Math.cos(Math.PI*t))/2,Af=f=>{const u=f/end;const s=u<.34?0:u<.44?sm((u-.34)/.1):u<.62?1:u<.72?1-sm((u-.62)/.1):0;return A1+(A2-A1)*s},rad=f=>R1*Math.sqrt(Af(f)/A1);
+    x.clearRect(0,0,w,h);x.fillStyle=fl.value==='minyak'?'#FDE68A':'#CFE8FF';x.beginPath();for(let i=0;i<=120;i++){const f=i/120*end;x.lineTo(f*w,cy-rad(f))}for(let i=120;i>=0;i--){const f=i/120*end;x.lineTo(f*w,cy+rad(f))}x.closePath();x.fill();
+    x.strokeStyle='#0F172A';x.lineWidth=3;[-1,1].forEach(sg=>{x.beginPath();for(let i=0;i<=120;i++){const f=i/120*end;i?x.lineTo(f*w,cy+sg*rad(f)):x.moveTo(0,cy+sg*rad(f))}x.stroke()});
+    x.fillStyle=fl.value==='minyak'?'#B45309':'#2563EB';
+    parts.forEach(p=>{const v=r.v1*A1/Af(p.x*end);if(!reduce)p.x+=v*dt*40/w;if(p.x>1){p.x-=1;p.s=Math.random()*2-1}x.beginPath();x.arc(p.x*end*w,cy+p.s*rad(p.x*end)*.88,2.3,0,7);x.fill()});
+    const x1=.17*end*w,x2=.53*end*w;x.fillStyle='#0F172A';x.font=F(700);
+    x.fillText('titik 1',x1-18,cy+R1+20);x.fillText('titik 2',x2-18,cy+R1+20);x.font=F(500);x.fillStyle='#475569';x.fillText('A₁ = 20 cm²',x1-30,cy+R1+36);x.fillText('A₂ = '+A2+' cm²',x2-30,cy+R1+36);
+    if(show.includes('P')){[[x1,r.P1],[x2,r.P2]].forEach(([px,P],i)=>{const top=cy-(i?rad(.53*end):R1);x.strokeStyle='#0F172A';x.lineWidth=3;x.beginPath();x.moveTo(px,top);x.lineTo(px,46+24);x.stroke();dial(x,px,46,24,(P-110)/45,'P'+(i?'₂':'₁'))})}
+    if(cup){const bx=end*w+18,bw=w-bx-10,by=h-12,bh=by-(cy+R1+26);if(filling){fill=Math.min(1,fill+dt/2);if(fill>=1){filling=0;setro(root,'V',fmtR(r.V,2)+' L');setro(root,'t','10 s')}}
+      x.fillStyle='#2563EB';if(filling){x.fillRect(end*w,cy-3,bx+bw*.3-end*w+4,6);x.fillRect(bx+bw*.3,cy,5,by-cy)}
+      const lev=fill*r.V/30*bh;x.fillStyle='#93C5FD';x.fillRect(bx,by-lev,bw,lev);x.strokeStyle='#0F172A';x.lineWidth=2;x.beginPath();x.moveTo(bx,by-bh);x.lineTo(bx,by);x.lineTo(bx+bw,by);x.lineTo(bx+bw,by-bh);x.stroke();
+      x.fillStyle='#0F172A';x.font=F(500);for(let i=1;i<=3;i++){const yy=by-bh*i/3;x.fillRect(bx+bw-8,yy,8,1.5);x.textAlign='right';x.fillText(i*10+' L',bx+bw-12,yy+4);x.textAlign='left'}x.font=F(700);x.fillText('gelas ukur',bx,by-bh-8)}
+    if(filling&&reduce)setTimeout(kick,40)
+  },sec);up()}
+
+/* Lab 5: tandon bocor */
+function labTank(root,sec){const {cv,ctr,ros}=labShell(root,'Tandon bocor','Permukaan air dijaga tetap (tandon terus diisi). g = 10 m/s².');
+  const h1=slider(ctr,{label:'Tinggi permukaan air h₁',min:1,max:3,step:.1,value:+(root.dataset.h1||2),unit:'m',dec:1}),h2=slider(ctr,{label:'Tinggi lubang dari tanah h₂',min:.1,max:2.9,step:.05,value:.5,unit:'m',dec:2});
+  const a=seg(ctr,'Luas lubang',[['1','1 cm²'],['2','2 cm²'],['4','4 cm²']],'1',up);
+  readouts(ros,[['v','Sensor kelajuan pancaran v'],['t','Stopwatch: waktu jatuh t'],['x','Meteran: jarak jatuh x'],['V','Gelas ukur: volume per 10 s']]);
+  const marks=[];button(ctr,'Tandai titik jatuh',()=>{const r=m();marks.push({x:r.x,lab:fmtR(+h2.value,2)+' m'});kick()});button(ctr,'Hapus tanda',()=>{marks.length=0;kick()});
+  const m=()=>MODEL.tank({h1:+h1.value,h2:+h2.value,a:+a.value});
+  function up(){if(+h2.value>+h1.value-.1){h2.value=(+h1.value-.1).toFixed(2);h2.dispatchEvent(new Event('input'))}const r=m();setro(root,'v',fmtR(r.v)+' m/s');setro(root,'t',fmtR(r.t)+' s');setro(root,'x',fmtR(r.x)+' m');setro(root,'V',fmtR(r.V)+' L');kick()}
+  h1.addEventListener('input',up);h2.addEventListener('input',up);
+  let ph=0;const kick=loop(cv,300,({x,w,h},dt)=>{const r=m(),H=+h1.value,y2=+h2.value,Hm=3,ground=h-36,sc=Math.min((ground-20)/(Hm*1.1),(w-70)/(Hm*2.2)),tx=26,tw=.6*sc,X0=tx+tw;ph=(ph+dt*.8)%1;
+    x.clearRect(0,0,w,h);x.fillStyle='#7BC043';x.fillRect(0,ground,w,h-ground);x.fillStyle='#fff';x.font=F(600);
+    for(let q=0;q<=6+1e-9;q+=.5){const px=X0+q*sc;if(px>w-14)break;x.fillRect(px,ground,1.5,7);x.fillText(fmtR(q,1),px-8,ground+22)}
+    x.strokeStyle='#0F172A';x.lineWidth=2.5;x.strokeRect(tx,ground-Hm*1.05*sc,tw,Hm*1.05*sc);x.fillStyle='#CFE8FF';x.fillRect(tx+1.5,ground-H*sc,tw-3,H*sc);x.fillStyle='#2563EB';x.fillRect(tx+1.5,ground-H*sc,tw-3,3);
+    x.fillStyle='#F59E0B';x.font=F(700);marks.forEach(q=>{x.beginPath();x.arc(X0+q.x*sc,ground,5,0,7);x.fill();x.fillText(q.lab,X0+q.x*sc-16,ground-9)});
+    x.strokeStyle='#2563EB';x.lineWidth=2+Math.sqrt(+a.value)*1.4;x.beginPath();for(let i=0;i<=40;i++){const t=r.t*i/40,px=X0+r.v*t*sc,py=ground-(y2-.5*G*t*t)*sc;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+    x.fillStyle='#fff';for(let j=0;j<3;j++){const t=r.t*((ph+j/3)%1);x.beginPath();x.arc(X0+r.v*t*sc,ground-(y2-.5*G*t*t)*sc,2.2,0,7);x.fill()}
+    x.fillStyle='#0F172A';x.beginPath();x.arc(X0,ground-y2*sc,4.5,0,7);x.fill();x.font=F(700);x.fillText('lubang',X0+8,ground-y2*sc-8);x.fillText('permukaan air',X0+8,ground-H*sc+4)
+  },sec);up()}
+
+/* Lab 6: pipa naik ke bukit */
+function labRise(root,sec){const {cv,ctr,ros}=labShell(root,'Pipa naik','Titik 1 di pompa (h = 0). A₁ = 20 cm². Tekanan pompa P₁ = 250 kPa.');
+  const k=slider(ctr,{label:'Bukaan katup',min:1,max:5,step:1,value:3,unit:''}),hh=slider(ctr,{label:'Ketinggian titik 2, h₂',min:0,max:15,step:1,value:0,unit:'m'}),
+    a2=root.dataset.ctl==='h'?{value:20,addEventListener(){}}:slider(ctr,{label:'Luas penampang di titik 2, A₂',min:4,max:20,step:1,value:20,unit:'cm²'});
+  readouts(ros,[['v1','Sensor v₁'],['v2','Sensor v₂'],['P1','Manometer P₁'],['P2','Manometer P₂']]);
+  const m=()=>MODEL.rise({k:+k.value,A2:+a2.value,h2:+hh.value});
+  function up(){const r=m();setro(root,'v1',fmtR(r.v1)+' m/s');setro(root,'v2',fmtR(r.v2)+' m/s');setro(root,'P1',fmtR(r.P1)+' kPa');setro(root,'P2',fmtR(r.P2)+' kPa');kick()}
+  [k,hh,a2].forEach(e=>e.addEventListener('input',up));let u0=0;
+  const kick=loop(cv,290,({x,w,h},dt)=>{const r=m(),ground=h-24,top=ground-12-(h-150)*(+hh.value/15),xa=w*.12,xb=w*.36,xc=w*.74,xd=w*.92,R1=11,R2=R1*Math.sqrt(+a2.value/20);
+    x.clearRect(0,0,w,h);x.fillStyle='#BBE59A';x.beginPath();x.moveTo(xb-10,ground);x.lineTo(xc,top+R1+4);x.lineTo(w,top+R1+4);x.lineTo(w,ground);x.closePath();x.fill();x.fillStyle='#7BC043';x.fillRect(0,ground,w,h-ground);
+    const pts=[[xa,ground-R1-2],[xb,ground-R1-2],[xc,top],[xd,top]],seglen=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seglen.push(d);L+=d}
+    const at=u=>{let d=u*L;for(let i=0;i<seglen.length;i++){if(d<=seglen[i]||i===seglen.length-1){const f=Math.min(1,d/seglen[i]);return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}d-=seglen[i]}};
+    const rad=u=>{const s=u<.8?0:u<.86?(u-.8)/.06:1;return R1+(R2-R1)*s};
+    const uN=.84,path=(u0,u1)=>{x.beginPath();for(let i=0;i<=48;i++){const [px,py]=at(u0+(u1-u0)*i/48);i?x.lineTo(px,py):x.moveTo(px,py)}};x.lineJoin='round';x.lineCap='butt';
+    x.strokeStyle='#0F172A';x.lineWidth=2*R1+5;path(0,uN);x.stroke();x.lineWidth=2*R2+5;path(uN,1);x.stroke();x.strokeStyle='#CFE8FF';x.lineWidth=2*R1-1;path(0,uN);x.stroke();x.lineWidth=Math.max(1,2*R2-1);path(uN-.002,1);x.stroke();
+    u0=(u0+dt*.05*r.v1)%1;x.fillStyle='#2563EB';for(let j=0;j<26;j++){const u=(u0+j/26)%1,[px,py]=at(u);x.beginPath();x.arc(px,py,2.4,0,7);x.fill()}
+    x.fillStyle='#334155';x.fillRect(xa-50,ground-36,50,36);x.fillStyle='#fff';x.font=F(700);x.fillText('pompa',xa-46,ground-14);
+    x.fillStyle='#E2E8F0';x.strokeStyle='#0F172A';x.lineWidth=2;x.fillRect(xd,top-34,w-xd-6,44);x.strokeRect(xd,top-34,w-xd-6,44);x.fillStyle='#0F172A';x.fillText('tandon',xd+4,top-40);
+    const g1=[xa+30,ground-R1-2],g2=[xc+30,top];[[g1,r.P1,'P₁'],[g2,r.P2,'P₂']].forEach(([[px,py],P,l])=>{x.strokeStyle='#0F172A';x.lineWidth=3;x.beginPath();x.moveTo(px,py-8);x.lineTo(px,py-40);x.stroke();dial(x,px,py-58,18,(P+100)/360,'')});
+    x.fillStyle='#0F172A';x.font=F(700);x.fillText('titik 1',g1[0]-20,g1[1]-82);x.fillText('titik 2 (h₂ = '+hh.value+' m)',g2[0]-40,g2[1]-82)
+  },sec);up()}
+
+/* Lab 4: atap rumah saat angin kencang */
+function labRoof(root,sec){const {cv,ctr,ros}=labShell(root,'Rumah dan angin','Sensor 1 tepat di atas atap, sensor 2 di dalam rumah. ρ udara = 1,29 kg/m³.');
+  const v=slider(ctr,{label:'Kelajuan angin',min:0,max:50,step:1,value:10,unit:'m/s'}),A=slider(ctr,{label:'Luas atap',min:40,max:100,step:5,value:60,unit:'m²'}),M=slider(ctr,{label:'Massa atap',min:500,max:3000,step:100,value:1500,unit:'kg'});
+  const jd=seg(ctr,'Jendela di sisi datangnya angin',[['tertutup','Tertutup'],['terbuka','Terbuka']],'tertutup',up),ak=seg(ctr,'Pengikat atap (angkur)',[['tidak','Tidak ada'],['ada','Terpasang']],'tidak',up);
+  readouts(ros,[['v','Anemometer: kelajuan angin'],['Pa','Sensor 1: tekanan di atas atap'],['Pd','Sensor 2: tekanan di dalam rumah'],['st','Keadaan atap']]);
+  const st=()=>{const p=MODEL.roof({v:+v.value,jendela:jd.value}),Fup=(p.Pd-p.Pa)*+A.value,hold=+M.value*G+(ak.value==='ada'?50000:0);return {p,lift:Fup>hold}};
+  function up(){const s=st();setro(root,'v',fmtR(+v.value,0)+' m/s ('+fmtR(+v.value*3.6,0)+' km/jam)');setro(root,'Pa',fmtR(s.p.Pa,1)+' Pa');setro(root,'Pd',fmtR(s.p.Pd,1)+' Pa');setro(root,'st',s.lift?'Terangkat':'Tertahan');
+    const e=$('[data-out="st"]',root);e.className=s.lift?'bad':'good';kick()}
+  [v,A,M].forEach(e=>e.addEventListener('input',up));let ph=0;
+  const kick=loop(cv,260,({x,w,h},dt)=>{const s=st(),V=+v.value,ground=h-20,hx=w*.3,hw=Math.min(w*.4,300),wall=90,roofY=ground-wall,lift=s.lift?Math.min(30,4+V*.4):0;ph=(ph+dt*V*.06)%1;
+    x.clearRect(0,0,w,h);x.fillStyle='#7BC043';x.fillRect(0,ground,w,h-ground);x.fillStyle='#FFF7ED';x.fillRect(hx,roofY,hw,wall);x.strokeStyle='#0F172A';x.lineWidth=2.5;x.strokeRect(hx,roofY,hw,wall);
+    if(jd.value==='terbuka'){x.fillStyle='#CFE8FF';x.fillRect(hx-2,roofY+26,5,34);if(V>0)arrow(x,hx-40,roofY+43,hx+30,roofY+43,'#2563EB',2)}else{x.fillStyle='#93C5FD';x.fillRect(hx-2,roofY+26,5,34)}
+    x.fillStyle='#B91C1C';x.beginPath();x.moveTo(hx-14,roofY-lift);x.lineTo(hx+hw/2,roofY-46-lift);x.lineTo(hx+hw+14,roofY-lift);x.closePath();x.fill();
+    if(V>0){x.strokeStyle='#2563EB';x.lineWidth=1.6;for(let j=0;j<4;j++){const yy=roofY-60-lift-j*14;x.setLineDash([16,10]);x.lineDashOffset=-ph*26*(1+j*.1);x.beginPath();x.moveTo(0,yy+30);x.quadraticCurveTo(hx+hw/2,yy-20,w,yy+30);x.stroke()}x.setLineDash([])}
+    x.fillStyle='#111';x.beginPath();x.arc(hx+hw/2+30,roofY-46-lift+14,4.5,0,7);x.fill();x.beginPath();x.arc(hx+hw/2,roofY+50,4.5,0,7);x.fill();x.font=F(700);x.fillText('sensor 1',hx+hw/2+38,roofY-46-lift+18);x.fillText('sensor 2',hx+hw/2+8,roofY+54);
+    if(ak.value==='ada'&&!s.lift){x.strokeStyle='#334155';x.lineWidth=2;[hx+8,hx+hw-8].forEach(px=>{x.beginPath();x.moveTo(px,roofY-4);x.lineTo(px,roofY+20);x.stroke()})}
+  },sec);up()}
+
+/* Lab 7: venturimeter dengan manometer raksa */
+function labMano(root,sec){const {cv,ctr,ros}=labShell(root,'Venturimeter bermanometer raksa','A₁ = 200 cm², A₂ = 100 cm². Air mengalir; manometer berisi raksa (ρ′ = 13.600 kg/m³).');
+  const v=slider(ctr,{label:'Kelajuan aliran uji v₁ (diatur pompa uji)',min:0,max:5,step:.1,value:1,unit:'m/s',dec:1});
+  readouts(ros,[['v1','Kelajuan aliran uji v₁'],['dh','Beda tinggi raksa Δh']]);
+  function up(){const r=MODEL.mano({v1:+v.value});setro(root,'v1',fmtR(+v.value,1)+' m/s');setro(root,'dh',fmtR(r.dh,2)+' cm');kick()}v.addEventListener('input',up);
+  const parts=[];for(let i=0;i<110;i++)parts.push({x:Math.random(),s:Math.random()*2-1});
+  const kick=loop(cv,280,({x,w,h},dt)=>{const V=+v.value,dh=MODEL.mano({v1:V}).dh,cy=70,R1=34,R2=R1/Math.SQRT2,x1=w*.2,x2=w*.6;
+    const sm=t=>t<0?0:t>1?1:(1-Math.cos(Math.PI*t))/2,s=f=>f<.35?0:f<.47?sm((f-.35)/.12):f<.7?1:f<.85?1-sm((f-.7)/.15):0,rad=f=>R1+(R2-R1)*s(f);
+    x.clearRect(0,0,w,h);x.fillStyle='#CFE8FF';x.beginPath();for(let i=0;i<=100;i++)x.lineTo(i/100*w,cy-rad(i/100));for(let i=100;i>=0;i--)x.lineTo(i/100*w,cy+rad(i/100));x.closePath();x.fill();
+    x.strokeStyle='#0F172A';x.lineWidth=3;[-1,1].forEach(g=>{x.beginPath();for(let i=0;i<=100;i++){const yy=cy+g*rad(i/100);i?x.lineTo(i/100*w,yy):x.moveTo(0,yy)}x.stroke()});
+    x.fillStyle='#2563EB';parts.forEach(p=>{const vv=V*(R1*R1)/(rad(p.x)**2);if(!reduce)p.x+=vv*dt*40/w;if(p.x>1){p.x-=1;p.s=Math.random()*2-1}x.beginPath();x.arc(p.x*w,cy+p.s*rad(p.x)*.85,2.2,0,7);x.fill()});
+    const base=h-20,sc=4,mid=base-60,yL=mid+dh*sc/2,yR=mid-dh*sc/2;x.lineWidth=12;x.lineCap='butt';
+    x.strokeStyle='#E2E8F0';x.beginPath();x.moveTo(x1,cy+R1);x.lineTo(x1,base);x.lineTo(x2,base);x.lineTo(x2,cy+R2);x.stroke();
+    x.strokeStyle='#CFE8FF';x.beginPath();x.moveTo(x1,cy+R1);x.lineTo(x1,yL);x.stroke();x.beginPath();x.moveTo(x2,cy+R2);x.lineTo(x2,yR);x.stroke();
+    x.strokeStyle='#94A3B8';x.beginPath();x.moveTo(x1,yL);x.lineTo(x1,base);x.lineTo(x2,base);x.lineTo(x2,yR);x.stroke();
+    x.strokeStyle='#0F172A';x.lineWidth=1.5;x.setLineDash([4,4]);x.beginPath();x.moveTo(x1+14,yL);x.lineTo(x2+30,yL);x.moveTo(x2-14,yR);x.lineTo(x2+30,yR);x.stroke();x.setLineDash([]);
+    if(dh>.3)arrow(x,x2+24,yL,x2+24,yR+2,'#DC2626',2);x.fillStyle='#0F172A';x.font=F(700);x.fillText('Δh',x2+32,(yL+yR)/2+4);x.fillText('titik 1',x1-20,cy-R1-8);x.fillText('titik 2',x2-20,cy-R2-8);x.font=F(500);x.fillText('raksa',x1+10,base-6)
+  },sec);up()}
+const LABS={flow:labFlow,press:labPress,pipe:labPipe,tank:labTank,rise:labRise,roof:labRoof,mano:labMano};
+window.ECIBL.MODEL=MODEL;
+
+/* ---------- kuis pilihan ganda ---------- */
+function mcq(root,store){const ans=root.dataset.answer,why=$('.why',root),id=root.id,reveal=root.dataset.reveal==='yes';
+  const pick=(o,silent)=>{$$('.opt',root).forEach(b=>b.classList.remove('right','wrong'));const b=$('.opt[data-opt="'+o+'"]',root);if(!b)return;root.dataset.pick=o;
+    b.classList.add(o===ans?'right':'wrong');if(o!==ans&&reveal)$('.opt[data-opt="'+ans+'"]',root)?.classList.add('right');if(why&&(o===ans||reveal))why.hidden=false;
+    if(store&&id){store.q[id]=o;store.c[id]=o===ans;if(!silent)store.save()}};
+  root._pick=pick;$$('.opt',root).forEach(b=>b.addEventListener('click',()=>pick(b.dataset.opt)));if(store&&id&&store.q[id])pick(store.q[id],true)}
+/* ---------- isian bernilai ---------- */
+function check(root,store){const inp=$('input',root),fb=$('.fb',root),btn=$('button',root);
+  const go=silent=>{const v=num(inp.value),a=+inp.dataset.ans,tol=+(inp.dataset.tol||.03);
+    if(!Number.isFinite(v)){if(!silent){fb.className='fb bad';fb.textContent='Tulis angkanya dulu, misalnya 3,55.'}return}
+    const ok=within(v,a,tol,1e-9);fb.className='fb '+(ok?'good':'bad');inp.classList.toggle('good',ok);inp.classList.toggle('bad',!ok);
+    fb.textContent=ok?'Tepat.'+(store?' +15 XP':''):(Math.abs(v-a)<=Math.abs(a)*.25?'Hampir. Cek pembulatan atau satuannya.':'Belum tepat. Cek lagi langkah dan satuannya.');
+    if(store&&inp.id){store.c[inp.id]=ok;if(!silent)store.save()}};
+  root._go=go;btn&&btn.addEventListener('click',()=>go(false));if(store&&inp.id&&store.c[inp.id]!=null&&inp.value)go(true)}
+/* ---------- pilihan kalimat rumpang ---------- */
+function selcheck(b,store){const sels=$$('select[data-ans]',b),fb=$('.fb',$('.sc-btn',b).parentNode),id=b.dataset.id||(sels[0]&&sels[0].id+'-sc');
+  const go=silent=>{let ok=0,n=0;sels.forEach(s=>{if(!s.value){s.classList.remove('good','bad');return}n++;const g=s.value===s.dataset.ans;if(g)ok++;s.classList.toggle('good',g);s.classList.toggle('bad',!g)});
+    if(!silent||n){fb.className='fb '+(ok===sels.length?'good':'bad');fb.textContent=n?ok+' dari '+sels.length+' pilihan tepat.'+(ok<sels.length?' Baca lagi data kalian, lalu ubah pilihan yang merah.':''):'Isi dulu semua pilihan.'}
+    if(store){store.c[id]=ok===sels.length;if(!silent)store.save()}};
+  b._go=go;b._cid=id;$('.sc-btn',b).addEventListener('click',()=>go(false));if(store&&store.c[id]!=null)go(true)}
+
+/* ---------- tabel data Virtual Lab ---------- */
+function evalExpr(expr){try{return new Function('r','M','with(M){with(r){return ('+expr+');}}')}catch(e){return ()=>NaN}}
+function dataTable(t,store){const cols=t._cols,id=t.id,body=$('tbody',t),min=+t.dataset.rows||5,pre=t.dataset.prefill?JSON.parse(t.dataset.prefill):[],fix=t.dataset.fix?JSON.parse(t.dataset.fix):{};
+  const fns={};cols.forEach(c=>{if(c[2]==='calc')fns[c[0]]=evalExpr(c[3])});
+  const addRow=()=>{const i=body.rows.length,tr=document.createElement('tr');
+    tr.innerHTML='<td class="num mono">'+(i+1)+'</td>'+cols.map(c=>{const pv=pre[i]&&pre[i][c[0]]!=null?pre[i][c[0]]:null;
+      return '<td class="t-'+c[2]+'"><input type="text"'+(c[2]==='text'?'':' inputmode="decimal"')+' id="'+id+'-r'+i+'-'+c[0]+'" aria-label="Baris '+(i+1)+', '+plain(c[1])+'"'+(pv!=null?' value="'+pv+'" readonly class="given"':'')+'></td>'}).join('');
+    body.appendChild(tr);if(store)store.rows[id]=body.rows.length;return tr};
+  const n=Math.max(min,pre.length,store&&store.rows[id]||0);for(let i=0;i<n;i++)addRow();
+  const wrap=t.closest('.dtwrap');$('.addrow',wrap)?.addEventListener('click',()=>{const tr=addRow();if(store){store.bind(tr);store.save()}});
+  const row=i=>{const r={};cols.forEach(c=>{const v=$('#'+id+'-r'+i+'-'+c[0]).value;r[c[0]]=c[2]==='text'?v:num(v)});return r};
+  t._rows=()=>[...body.rows].map((_,i)=>row(i));t._addRow=addRow;
+  $('.checkrows',wrap)?.addEventListener('click',()=>{let ok=0,cnt=0,skip=0;const mdl=MODEL[t.dataset.lab];
+    [...body.rows].forEach((tr,i)=>{const r=row(i),sets=cols.filter(c=>c[2]==='set');
+      if(sets.some(c=>!Number.isFinite(r[c[0]]))){if(cols.some(c=>c[2]!=='set'&&String(r[c[0]]).trim()&&!Number.isNaN(r[c[0]])))skip++;return}
+      const exp=mdl?mdl(Object.assign({},fix,r)):{};
+      cols.forEach(c=>{if(c[2]!=='read'&&c[2]!=='calc')return;const inp=$('#'+id+'-r'+i+'-'+c[0]),v=r[c[0]];if(!Number.isFinite(v)){inp.classList.remove('good','bad');return}
+        cnt++;const e=c[2]==='read'?exp[c[0]]:fns[c[0]](Object.assign({},fix,r),Math),good=c[2]==='read'?within(v,e,.012,c[4]||.011):within(v,e,.02,c[4]||.011);
+        inp.classList.toggle('good',good);inp.classList.toggle('bad',!good);if(good)ok++})});
+    const fb=$('.fb',wrap);fb.className='fb '+(ok===cnt&&cnt?'good':'bad');
+    fb.textContent=cnt?ok+' dari '+cnt+' nilai cocok.'+(ok<cnt?' Sel merah: baca ulang alat ukur atau periksa hitungan kalian.':'')+(skip?' '+skip+' baris belum punya nilai yang diatur.':''):'Isi dulu nilai yang kalian atur dan hasil bacaannya.';
+    if(store){store.c[id]=ok===cnt&&cnt>0;store.save()}})}
+
+/* ---------- grafik dan garis lurus terbaik ---------- */
+function niceTicks(lo,hi,n){const span=hi-lo||1,raw=span/(n||5),mag=Math.pow(10,Math.floor(Math.log10(raw))),r=raw/mag,step=(r<1.5?1:r<3?2:r<7?5:10)*mag,out=[];
+  for(let v=Math.ceil(lo/step)*step;v<=hi+step*1e-6;v+=step)out.push(+v.toFixed(10));return out}
+function plot(el,store){const t=document.getElementById(el.dataset.table);if(!t||!t._cols)return;const cols=t._cols.filter(c=>c[2]!=='text');
+  const sel=(ax,def)=>'<label class="small"><b>Sumbu '+ax.toUpperCase()+'</b><select id="'+el.id+'-'+ax+'">'+cols.map(c=>'<option value="'+c[0]+'"'+(c[0]===def?' selected':'')+'>'+plain(c[1])+'</option>').join('')+'</select></label>';
+  el.innerHTML='<div class="plot-ctl">'+sel('x',el.dataset.x)+sel('y',el.dataset.y)+'<button type="button" class="btn sm">'+icon('chart')+' Gambar grafik</button></div><canvas role="img" aria-label="Grafik dari tabel data"></canvas><p class="fit small" aria-live="polite"></p>';
+  const cv=$('canvas',el),out=$('.fit',el),lab=k=>plain((cols.find(c=>c[0]===k)||[,k])[1]);
+  function draw(){const xs=$('#'+el.id+'-x').value,ys=$('#'+el.id+'-y').value,pts=t._rows().map(r=>[r[xs],r[ys]]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+    if(!cv.clientWidth)return;const {x,w,h}=fitCanvas(cv,280);x.clearRect(0,0,w,h);x.fillStyle='#fff';x.fillRect(0,0,w,h);
+    if(pts.length<3){x.fillStyle='#64748B';x.font=F(600);x.fillText('Isi minimal 3 baris lengkap di tabel, lalu gambar lagi.',16,30);out.textContent='';return}
+    const n=pts.length,sx=pts.reduce((a,p)=>a+p[0],0),sy=pts.reduce((a,p)=>a+p[1],0),sxx=pts.reduce((a,p)=>a+p[0]*p[0],0),sxy=pts.reduce((a,p)=>a+p[0]*p[1],0),den=n*sxx-sx*sx;
+    const X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]);let x0=Math.min(0,...X),x1=Math.max(0,...X),y0=Math.min(0,...Y),y1=Math.max(0,...Y);if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
+    const px0=58,py0=h-40,pw=w-px0-18,ph=py0-16,PX=v=>px0+(v-x0)/(x1-x0)*pw,PY=v=>py0-(v-y0)/(y1-y0)*ph;
+    x.strokeStyle='#E2E8F0';x.lineWidth=1;x.fillStyle='#475569';x.font=F(500);
+    niceTicks(x0,x1,6).forEach(v=>{const p=PX(v);x.beginPath();x.moveTo(p,16);x.lineTo(p,py0);x.stroke();x.fillText(fmtS(v),p-10,py0+16)});
+    niceTicks(y0,y1,5).forEach(v=>{const p=PY(v);x.beginPath();x.moveTo(px0,p);x.lineTo(px0+pw,p);x.stroke();x.textAlign='right';x.fillText(fmtS(v),px0-6,p+4);x.textAlign='left'});
+    x.strokeStyle='#0F172A';x.lineWidth=1.5;x.beginPath();x.moveTo(PX(0),16);x.lineTo(PX(0),py0);x.moveTo(px0,PY(0));x.lineTo(px0+pw,PY(0));x.stroke();
+    x.fillStyle='#0F172A';x.font=F(700);x.textAlign='right';x.fillText(lab(xs),px0+pw,h-8);x.textAlign='left';x.save();x.translate(14,16);x.rotate(Math.PI/2);x.fillText(lab(ys),0,0);x.restore();
+    if(el.hasAttribute('data-nofit')){const sp=pts.slice().sort((a,b)=>a[0]-b[0]);x.strokeStyle='#94A3B8';x.lineWidth=1.5;x.beginPath();sp.forEach((p,i)=>i?x.lineTo(PX(p[0]),PY(p[1])):x.moveTo(PX(p[0]),PY(p[1])));x.stroke();
+      x.fillStyle='#2563EB';pts.forEach(p=>{x.beginPath();x.arc(PX(p[0]),PY(p[1]),5,0,7);x.fill()});out.textContent='Titik data dihubungkan berurutan. Grafik ini tidak dicocokkan dengan garis lurus.';el.dataset.drawn='1';return}
+    if(Math.abs(den)<1e-12){out.textContent='Nilai pada sumbu X masih sama semua. Ubah variabel yang diatur.';return}
+    const m=(n*sxy-sx*sy)/den,b=(sy-m*sx)/n,my=sy/n,sst=Y.reduce((a,v)=>a+(v-my)**2,0),sse=pts.reduce((a,p)=>a+(p[1]-(m*p[0]+b))**2,0),r2=sst>0?1-sse/sst:1;
+    x.save();x.beginPath();x.rect(px0,16,pw,ph);x.clip();x.strokeStyle='#F59E0B';x.lineWidth=2.5;x.beginPath();x.moveTo(PX(x0),PY(m*x0+b));x.lineTo(PX(x1),PY(m*x1+b));x.stroke();x.restore();
+    x.fillStyle='#2563EB';pts.forEach(p=>{x.beginPath();x.arc(PX(p[0]),PY(p[1]),5,0,7);x.fill()});
+    out.innerHTML='Garis lurus terbaik: kemiringan (gradien) = <b class="mono">'+fmtS(m)+'</b> · titik potong sumbu Y = <b class="mono">'+fmtS(b)+'</b> · kecocokan R² = <b class="mono">'+fmtR(r2,3)+'</b>'+(r2<.98?' <span class="muted">(titik-titik belum membentuk garis lurus)</span>':'');el.dataset.drawn='1'}
+  $('button',el).addEventListener('click',draw);const sec=el.closest('section');sec&&sec.addEventListener('ecibl:show',()=>setTimeout(draw,30));el._draw=draw}
+
+/* ---------- papan sketsa ---------- */
+
+/* ---------- unggah gambar rancangan (pengganti kanvas sketsa) ---------- */
+let heicLoading=null;
+function loadHeic(){if(window.heic2any)return Promise.resolve();if(heicLoading)return heicLoading;
+  heicLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';s.onload=ok;s.onerror=()=>{heicLoading=null;no(new Error('heic'))};document.head.appendChild(s)});return heicLoading}
+const isHeic=f=>/\.(heic|heif)$/i.test(f.name||'')||/image\/hei[cf]/i.test(f.type||'');
+function blobImg(b){return new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};im.src=u})}
+async function fileToJpeg(f){let im=null;
+  try{im=await blobImg(f)}catch(e){if(!isHeic(f))throw e}
+  if(!im){await loadHeic();let out=await window.heic2any({blob:f,toType:'image/jpeg',quality:.9});if(Array.isArray(out))out=out[0];im=await blobImg(out)}
+  const enc=(max,q)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',q)};
+  let d=enc(1400,.82);if(d.length>700000)d=enc(1100,.72);if(d.length>700000)d=enc(900,.65);return d}
+function upimg(el){const key='ecibl:img:'+el.id,drop=$('.updrop',el),inp=$('.upfile',el),img=$('.upview',el),empty=$('.upempty',el),bar=$('.upbar',el),msg=$('.upmsg',el);
+  const show=src=>{img.hidden=!src;empty.hidden=!!src;bar.hidden=!src;drop.classList.toggle('has',!!src);if(src)img.src=src;else img.removeAttribute('src');el.dataset.filled=src?'1':''};
+  el._show=src=>{if(src)LS.set(key,src);else LS.del(key);show(src||'');say(src?'Gambar dari anggota kelompok.':'Gambar dihapus oleh anggota kelompok.')};
+  const say=t=>{msg.textContent=t||''};
+  async function take(f){if(!f)return;if(!/^image\//i.test(f.type||'')&&!isHeic(f)){say('Berkas itu bukan gambar. Pilih PNG, JPEG, atau HEIC.');return}
+    if(f.size>25e6){say('Berkas lebih dari 25 MB. Pilih foto yang lebih kecil.');return}
+    drop.classList.add('busy');say(isHeic(f)?'Mengubah foto HEIC, tunggu sebentar…':'Menyiapkan gambar…');
+    try{const d=await fileToJpeg(f);show(d);let saved=true;try{if(MEMLS)MEMLS.set(key,d);else localStorage.setItem(key,d)}catch(e){saved=false}
+      say(saved?'Gambar tersimpan di laptop ini dan ikut tercetak di PDF.':'Gambar tampil, tetapi ruang penyimpanan laptop penuh sehingga tidak tersimpan. Unduh PDF sebelum menutup halaman.');
+      el.dispatchEvent(new Event('input',{bubbles:true}));hook('img',el,d)}
+    catch(e){say(isHeic(f)?'Foto HEIC tidak bisa dibuka. Pastikan internet tersambung, atau simpan ulang foto sebagai JPEG lalu unggah lagi.':'Gambar tidak bisa dibuka. Coba berkas PNG atau JPEG lain.')}
+    finally{drop.classList.remove('busy');inp.value=''}}
+  inp.addEventListener('change',()=>take(inp.files&&inp.files[0]));
+  drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}});
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('drag')}));
+  ['dragleave','dragend'].forEach(t=>drop.addEventListener(t,()=>drop.classList.remove('drag')));
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');take(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])});
+  $('[data-up="ganti"]',el).addEventListener('click',()=>inp.click());
+  $('[data-up="hapus"]',el).addEventListener('click',()=>{LS.del(key);show('');say('Gambar dihapus.');el.dispatchEvent(new Event('input',{bubbles:true}));hook('img',el,'')});
+  show(LS.get(key)||LS.get('ecibl:pad:'+el.id)||'')}
+
+function sketch(c){const key='ecibl:pad:'+c.id;let ctx,drawing=false,lastW=0;
+  function setup(){const dpr=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=+c.getAttribute('height')||240;c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0F172A';const src=LS.get(key);if(src){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,w,h);im.src=src}}
+  const pos=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y)});
+  c.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()});
+  const end=()=>{if(!drawing)return;drawing=false;LS.set(key,c.toDataURL());c.dispatchEvent(new Event('input',{bubbles:true}))};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  $$('.padclear[data-pad="'+c.id+'"]').forEach(b=>b.addEventListener('click',()=>{ctx.clearRect(0,0,c.width,c.height);LS.del(key)}));
+  const ro=()=>{if(c.clientWidth&&c.clientWidth!==lastW){lastW=c.clientWidth;setup()}};addEventListener('resize',ro);c.closest('section')?.addEventListener('ecibl:show',()=>setTimeout(ro,20));ro()}
+
+/* ---------- LKM: penyimpanan, XP, lencana, garis waktu ---------- */
+const fieldSel='textarea[id],select[id],input[type=text][id]:not([readonly])';
+const sideBox=()=>$('aside.side');
+function mission(sec){const key='ecibl:'+sec.id;let st={f:{},c:{},h:{},q:{},rows:{}};try{Object.assign(st,JSON.parse(LS.get(key)||'{}'))}catch(e){}
+  const store={...st,persist(){LS.set(key,JSON.stringify({f:store.f,c:store.c,h:store.h,q:store.q,rows:store.rows}));render();const s=$('.saved',sec);if(s)s.textContent='Draf tersimpan di laptop ini, '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})},
+    save(){store.persist();hook('lkm',sec,store)},
+    apply(ch){applyStore(sec,store,ch);store.persist()},
+    bind(scope){$$(fieldSel,scope).forEach(el=>{el.addEventListener('focus',()=>{el._liveFocusVal=el.value});el.addEventListener('blur',()=>{if(el._liveWait!=null){if(el.value===el._liveFocusVal){el.value=el._liveWait}el._liveWait=null}});if(el.closest('.plot-ctl'))return void(store.f[el.id]!=null&&(el.value=store.f[el.id]),el.addEventListener('change',()=>{store.f[el.id]=el.value;store.save()}));
+      if(store.f[el.id]!=null)el.value=store.f[el.id];el.addEventListener('input',()=>{store.f[el.id]=el.value;store.save()});el.addEventListener('change',()=>{store.f[el.id]=el.value;store.save()})})}};
+  $$('table.dt',sec).forEach(t=>dataTable(t,store));$$('.plot',sec).forEach(p=>plot(p,store));store.bind(sec);
+  $$('.check',sec).forEach(c=>check(c,store));$$('.mcq',sec).forEach(m=>mcq(m,store));$$('.qblock.sc',sec).forEach(b=>selcheck(b,store));
+  $$('.hint',sec).forEach(h=>{const b=$('button',h),p=$('p',h);if(store.h[h.id]){p.hidden=false;b.querySelector('.cost')?.remove()}
+    b.addEventListener('click',()=>{if(!p.hidden)return;p.hidden=false;store.h[h.id]=true;b.querySelector('.cost')?.remove();store.save()})});
+  const steps=$$('.step',sec);
+  // panel samping dibuat otomatis
+  const side=document.createElement('div');side.className='card tight';side.id='side-'+sec.id;
+  side.innerHTML='<div class="ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" stroke="#E2E8F0" stroke-width="8" fill="none"/><circle class="arc" cx="38" cy="38" r="32" stroke="#7BC043" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="0 201" transform="rotate(-90 38 38)"/></svg><div><div class="cap">'+(sec.dataset.short||'LKM')+'</div><b class="xp" style="font-size:1.4rem">0 XP</b><div class="prog small muted"></div></div></div>'+
+    '<ol class="timeline">'+steps.map((s,i)=>'<li><a href="#'+s.id+'"><span class="dot">'+(i+1)+'</span><span>'+s.dataset.title+'<small>'+s.dataset.phase+' · '+PHASE[s.dataset.phase].n+'</small></span></a></li>').join('')+'</ol>'+
+    '<div class="cap">Lencana fase</div><div class="badges">'+[...new Set(steps.map(s=>s.dataset.phase))].map(p=>'<div class="badge" data-phase="'+p+'" title="Lencana fase '+PHASE[p].n+'"><span class="medal">'+icon(PHASE[p].ic)+'</span>'+PHASE[p].b+'</div>').join('')+'</div>';
+  sideBox()?.prepend(side);
+  steps.forEach((s,i)=>{const ph=s.dataset.phase,lab=$('.phase-lab',s);if(lab)lab.textContent='Langkah '+(i+1)+' · '+PHASE[ph].n+' ('+ph+')';$('.step-no',s).textContent=i+1;
+    s.dataset.ind=IND[ph].join(' · ');const pl=$('.inds',s);if(pl)pl.innerHTML=IND[ph].map(x=>'<span class="pill ind">'+x+'</span>').join('')});
+  function stepDone(s){const f=$$(fieldSel,s).filter(e=>!e.closest('.optional,.plot-ctl'));return f.length>0&&f.every(e=>String(e.value||'').trim()!=='')}
+  function render(){let filled=0,done=0;const hints=Object.values(store.h).filter(Boolean).length,correct=Object.values(store.c).filter(v=>v===true).length;
+    $$(fieldSel,sec).forEach(e=>{if(!e.closest('.plot-ctl')&&String(e.value||'').trim())filled++});
+    const phaseDone={};steps.forEach(s=>{const d=stepDone(s);s.classList.toggle('done',d);if(d)done++;const ph=s.dataset.phase;phaseDone[ph]=(phaseDone[ph]??true)&&d});
+    const xp=Math.max(0,filled*10+correct*15+done*25-hints*5),pct=steps.length?done/steps.length:0;
+    $('.xp',side).textContent=xp+' XP';$('.prog',side).textContent=done+' dari '+steps.length+' langkah tuntas';$('.arc',side).style.strokeDasharray=(pct*201)+' 201';
+    const cur=steps.findIndex(s=>!s.classList.contains('done'));$$('.timeline li',side).forEach((li,i)=>{li.classList.toggle('done',steps[i].classList.contains('done'));li.classList.toggle('cur',i===cur)});
+    $$('.badge',side).forEach(b=>b.classList.toggle('got',!!phaseDone[b.dataset.phase]));sec.dataset.xp=xp;sec.dataset.done=done+'/'+steps.length}
+  render();sec._store=store;store.render=render}
+
+/* Terapkan perubahan dari anggota lain (mode live). ch: {'f:id':nilai, 'q:id':'B', 'c:id':true, 'h:id':true, 'rows:id':6} */
+function applyStore(sec,store,ch){const busy=document.activeElement;const checks=new Set(),scs=new Set();
+  Object.keys(ch).forEach(k=>{if(k.slice(0,5)!=='rows:')return;const id=k.slice(5),n=+ch[k]||0,t=document.getElementById(id);
+    if(t&&t._addRow){const body=t.tBodies[0];while(body.rows.length<n){const tr=t._addRow();store.bind(tr)}}store.rows[id]=Math.max(store.rows[id]||0,n)});
+  Object.keys(ch).forEach(k=>{const v=ch[k],i=k.indexOf(':'),t=k.slice(0,i),id=k.slice(i+1);
+    if(t==='f'){if(v==null)delete store.f[id];else store.f[id]=v;const el=document.getElementById(id);
+      if(el&&el!==busy){el.value=v==null?'':v;el.classList.remove('good','bad');const c=el.closest('.check');if(c)checks.add(c);const sc=el.closest('.qblock.sc');if(sc)scs.add(sc)}
+      else if(el)el._liveWait=v==null?'':v}
+    else if(t==='q'){if(v){store.q[id]=v;const m=document.getElementById(id);m&&m._pick&&m._pick(v,true)}}
+    else if(t==='c'){store.c[id]=v;const el=document.getElementById(id);const c=el&&el.closest('.check');if(c)checks.add(c);const sc=$$('.qblock.sc',sec).find(b=>b._cid===id);if(sc)scs.add(sc)}
+    else if(t==='h'){if(v){store.h[id]=true;const h=document.getElementById(id);if(h){const p=$('p',h);if(p)p.hidden=false;h.querySelector('.cost')?.remove()}}}});
+  checks.forEach(c=>{const inp=$('input',c);if(inp&&String(inp.value).trim()&&c._go)c._go(true);else{const fb=$('.fb',c);if(fb){fb.className='fb';fb.textContent=''}}});
+  scs.forEach(b=>b._go&&b._go(true))}
+/* panel samping untuk e-book dan panduan guru */
+function reader(sec){const arts=$$(':scope > article[id]',sec);if(!arts.length)return;const side=document.createElement('div');side.className='card tight toc';side.id='side-'+sec.id;
+  side.innerHTML='<div class="cap">'+(sec.dataset.short||'')+'</div><b>'+(sec.dataset.sub||'')+'</b><div class="readprog small muted"></div><ol class="timeline">'+arts.map((a,i)=>'<li><a href="#'+a.id+'"><span class="dot">'+(i+1)+'</span><span>'+$('h2',a).textContent+(a.dataset.kind?'<small>'+a.dataset.kind+'</small>':'')+'</span></a></li>').join('')+'</ol>';
+  sideBox()?.prepend(side);let read=+(LS.get('ecibl:baca:'+sec.id)||0);
+  const upd=()=>{if(sec.hidden)return;const lim=innerHeight*.4;let cur=-1;arts.forEach((a,i)=>{if(a.getBoundingClientRect().top<lim)cur=i});if(cur+1>read){read=cur+1;LS.set('ecibl:baca:'+sec.id,read)}
+    $$('.timeline li',side).forEach((li,i)=>{li.classList.toggle('done',i<read&&i!==cur);li.classList.toggle('cur',i===cur)});$('.readprog',side).textContent=read+' dari '+arts.length+' bagian dibaca'};
+  addEventListener('scroll',upd,{passive:true});sec.addEventListener('ecibl:show',()=>setTimeout(upd,60));upd()}
+function selfcheck(box){const boxes=$$('input[type=checkbox]',box),msg=$('.selfmsg',box);
+  const show=()=>{if(!msg)return;const n=boxes.filter(b=>b.checked).length,need=+(box.dataset.need||boxes.length-1);msg.className='status selfmsg '+(n>=need?'good':'bad');
+    msg.textContent=n>=need?n+' dari '+boxes.length+' tercentang. Kalian siap mengikuti asesmen sumatif.':n+' dari '+boxes.length+' tercentang. Buka lagi bab yang belum tercentang, lalu ulangi latihannya.'};
+  boxes.forEach(b=>{b.checked=LS.get('ecibl:diri:'+b.id)==='1';b.addEventListener('change',()=>{LS.set('ecibl:diri:'+b.id,b.checked?'1':'0');show()})});show()}
+function team(){$$('[data-team] '+fieldSel).forEach(el=>{const k='ecibl:tim:'+el.id;const v=LS.get(k);if(v!=null)el.value=v;el.addEventListener('input',()=>{LS.set(k,el.value);if(el.closest('[data-team]'))hook('tim',el.id,el.value)})})}
+function applyTeam(id,v){LS.set('ecibl:tim:'+id,v==null?'':v);const el=document.getElementById(id);if(el&&el!==document.activeElement&&el.closest('[data-team]'))el.value=v==null?'':v}
+
+
+/* ---------- rumus MathJax ----------
+   Build mengubah rumus Unicode menjadi <span class="mj" data-tex="...">P₁ − P₂</span>.
+   Bila MathJax (SVG) termuat, isi span diganti gambar rumus; bila tidak (offline), teks Unicode tetap tampil. */
+let mjBoot=false,mjObs=null,mjQ=null;
+function mjOK(){return !!(window.MathJax&&window.MathJax.tex2svg)}
+function mjOne(el){if(el.dataset.done)return;const t=el.textContent.trim();
+  try{const node=MathJax.tex2svg(el.dataset.tex,{display:el.classList.contains('d')});
+    if(!node.querySelector('svg')||node.querySelector('[data-mjx-error]')){el.dataset.done='err';return}
+    node.querySelectorAll('mjx-assistive-mml').forEach(x=>x.remove()); /* html2canvas tidak mengenal clip, jadi MathML tersembunyi ikut tercetak */
+    el.setAttribute('role','img');el.setAttribute('aria-label',t);el.title=t;el.textContent='';el.appendChild(node);el.dataset.done='1'}
+  catch(e){el.dataset.done='err'}}
+function math(root,now){if(!mjBoot||!mjOK())return;const list=$$('.mj[data-tex]:not([data-done])',root&&root.querySelectorAll?root:document);
+  if(root&&root.matches&&root.matches('.mj[data-tex]:not([data-done])'))list.unshift(root);
+  if(now){list.forEach(mjOne);return}
+  let i=0;const step=()=>{const end=Math.min(list.length,i+40);for(;i<end;i++)mjOne(list[i]);if(i<list.length)requestAnimationFrame(step)};step()}
+function mathStart(){if(!mjBoot||!mjOK()||mjObs)return;document.documentElement.classList.add('mj-on');
+  if(!document.getElementById('mj-css')){try{const st=MathJax.svgStylesheet();st.id='mj-css';document.head.appendChild(st)}catch(e){}}
+  math(document);
+  mjObs=new MutationObserver(()=>{if(mjQ)return;mjQ=requestAnimationFrame(()=>{mjQ=null;math(document)})});
+  mjObs.observe(document.body,{childList:true,subtree:true})}
+function mathBoot(){mjBoot=true;mathStart()}
+
+/* ---------- ekspor PDF ---------- */
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
+function staticClone(node){const cl=node.cloneNode(true);
+  const FS='textarea,select,input:not([type=file])',srcF=$$(FS,node),dstF=$$(FS,cl);
+  dstF.forEach((el,i)=>{const s=srcF[i];if(el.type==='range'||el.type==='checkbox'&&!s.checked){el.remove();return}
+    const span=document.createElement('span');const val=s.tagName==='SELECT'?(s.value||''):String(s.value||'');span.className='r-a'+(val.trim()?'':' empty')+(el.closest('td')?' cell':'');
+    span.textContent=el.type==='checkbox'?'✓':(val.trim()||(el.closest('td')?'·':'(belum diisi)'));if(s.classList.contains('good'))span.textContent+=' ✓';el.replaceWith(span)});
+  $$('.upimg',cl).forEach(u=>{const im=$('.upview',u),src=im&&!im.hidden&&im.getAttribute('src');const r=document.createElement(src?'img':'span');if(src){r.src=src;r.className='r-img';r.alt='Gambar rancangan'}else{r.className='r-a empty';r.textContent='(belum ada gambar)'}u.replaceWith(r)});
+  const srcC=$$('canvas',node),dstC=$$('canvas',cl);dstC.forEach((c,i)=>{try{if(!srcC[i].width||!srcC[i].clientWidth){c.remove();return}const im=new Image();im.src=srcC[i].toDataURL('image/png');im.style.width='100%';c.replaceWith(im)}catch(e){c.remove()}});
+  $$('.hint',cl).forEach(h=>{const p=$('p',h);if(!p||p.hasAttribute('hidden'))h.remove()});
+  $$('.mcq',cl).forEach(m=>{const p=m.dataset.pick;$$('.opt',m).forEach(o=>{const d=document.createElement('div');const on=o.dataset.opt===p;d.className='r-opt'+(on?' picked':'');d.innerHTML=o.innerHTML;if(on)d.append('   ← dipilih');o.replaceWith(d)})});
+  $$('.why',cl).forEach(e=>e.remove());
+  $$('svg',cl).forEach(s=>{if(!s.getAttribute('width')&&s.viewBox&&s.viewBox.baseVal&&s.viewBox.baseVal.width){s.setAttribute('width',s.viewBox.baseVal.width);s.setAttribute('height',s.viewBox.baseVal.height)}});
+  [cl,...$$('[id]',cl)].filter(e=>!e.closest('svg')).forEach(e=>e.removeAttribute('id'));cl.removeAttribute('data-route');
+  $$('button,.no-pdf,.ctl,.lab,.fb:empty,.plot-ctl,.padclear',cl).forEach(e=>e.remove());$$('[hidden]',cl).forEach(e=>e.hidden=false);$$('details',cl).forEach(d=>d.open=true);
+  return cl}
+function buildReport(kind,sec){const r=document.createElement('div');r.className='report';
+  const v=id=>LS.get('ecibl:tim:'+id)||($('#'+id)?.value)||'-';const now=new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
+  if(kind==='lkm'){const steps=$$('.step',sec);
+    r.innerHTML='<div class="r-head"><div><div class="cap">E-CIBL · Lembar Kerja Murid</div><h1>'+sec.dataset.title+'</h1><div>Fluida Dinamis · Fase F / XI · SMA Negeri 9 Malang</div></div><div style="text-align:right">'+now+'<br><b>'+(sec.dataset.xp||0)+' XP</b> · '+(sec.dataset.done||'')+' langkah</div></div>'+
+      '<table><tr><th>Kelompok</th><td>'+v('tim-nama')+'</td><th>Kelas</th><td>'+v('tim-kelas')+'</td></tr><tr><th>Anggota</th><td colspan="3">'+[1,2,3,4,5].map(i=>'ID '+i+': '+v('tim-id'+i)).join(' · ')+'</td></tr></table>';
+    steps.forEach((s,i)=>{const h=document.createElement('div');h.className='r-sec';h.innerHTML='<h2>Langkah '+(i+1)+' · '+s.dataset.title+'</h2><div class="muted">'+PHASE[s.dataset.phase].n+' ('+s.dataset.phase+') · '+(s.dataset.ind||'')+'</div>';r.appendChild(h);
+      $$('.qblock,.r-keep',s).filter(q=>!q.parentElement.closest('.qblock,.r-keep')).forEach(q=>{const it=document.createElement('div');it.className='r-item';it.appendChild(staticClone(q));r.appendChild(it)})});
+    const g=document.createElement('p');g.className='muted';g.style.marginTop='12px';g.textContent='Lencana: '+($$('#side-'+sec.id+' .badge.got').map(b=>b.textContent).join(', ')||'belum ada');r.appendChild(g)}
+  else{r.innerHTML='<div class="r-head"><div><div class="cap">E-CIBL · E-book Fluida Dinamis</div><h1>'+sec.dataset.title+'</h1></div><div style="text-align:right">'+now+'</div></div>';
+    const cl=staticClone(sec);cl.hidden=false;cl.removeAttribute('style');cl.style.display='block';$$('.card',cl).forEach(c=>{c.style.boxShadow='none';c.style.border='1px solid #E2E8F0';c.style.marginBottom='10px'});r.appendChild(cl)}
+  return r}
+let h2pLoading=null;
+function loadH2P(){if(window.html2pdf)return Promise.resolve();if(h2pLoading)return h2pLoading;
+  h2pLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>{h2pLoading=null;no()};document.head.appendChild(s)});return h2pLoading}
+async function downloadPDF(kind,sec,btn){const fn=(kind==='lkm'?'LKM':'Ebook')+'-'+sec.id+'-'+(LS.get('ecibl:tim:tim-nama')||'kelompok').replace(/[^\w-]+/g,'_')+'.pdf';
+  const old=btn.innerHTML;btn.disabled=true;btn.textContent='Menyiapkan PDF…';const sx=scrollX,sy=scrollY;
+  try{await loadH2P();math(sec,true);const el=buildReport(kind,sec);el.style.width='auto';el.style.padding='0';
+    scrollTo(0,0); /* html2canvas menggeser hasil sejauh posisi gulir; mulai dari atas agar halaman PDF tidak kosong */
+    await window.html2pdf().set({margin:[10,10,12,10],filename:fn,image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.r-item','tr','.formula','.card']}}).from(el).save();
+    toast('PDF tersimpan: '+fn+'. Unggah file ini ke kolom unggah di website kelas.')}
+  catch(e){toast('Unduh langsung tidak tersedia. Jendela cetak dibuka: pilih "Simpan sebagai PDF".');printPDF(kind,sec)}
+  finally{btn.disabled=false;btn.innerHTML=old;scrollTo(sx,sy)}}
+function printPDF(kind,sec){const pa=$('#printArea')||Object.assign(document.createElement('div'),{id:'printArea'});if(!pa.parentNode)document.body.appendChild(pa);
+  math(sec,true);pa.innerHTML='';pa.appendChild(buildReport(kind,sec));setTimeout(()=>{try{window.print()}catch(e){}},60)}
+function pdfRows(){$$('.pdfrow').forEach(r=>{const k=r.dataset.kind||'lkm';
+  if(window.ECIBL_NOPDF){r.innerHTML='<p class="small muted">Tombol unduh PDF dan cetak aktif setelah berkas ini disematkan di website kelas.</p>';return}
+  r.innerHTML='<div class="btnrow"><button class="btn" type="button" data-pdf="'+k+'">'+icon('download')+' Unduh PDF</button><button class="btn sec" type="button" data-print="'+k+'">'+icon('printer')+' Cetak</button>'+(k==='lkm'?'<span class="saved"></span>':'')+'</div>'})}
+
+/* ---------- navigasi bagian ---------- */
+function router(){const links=$$('.mnav a'),secs=$$('[data-route]');if(!secs.length)return;
+  function show(){const id=location.hash.slice(1);let target=secs.find(s=>s.id===id);if(!target){const inner=id&&document.getElementById(id);target=inner&&inner.closest('[data-route]')}
+    if(!target)target=secs[0];secs.forEach(s=>{const on=s===target;s.hidden=!on;const side=$('#side-'+s.id);if(side)side.hidden=!on});
+    links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+target.id));target.dispatchEvent(new Event('ecibl:show'))}
+  addEventListener('hashchange',show);show()}
+
+
+/* ---------- fenomenamu kembali (sambungan dari LKM 1) ---------- */
+const FEN={1:'Bola pingpong dalam gelas',2:'Pipa PDAM dan keran rumah',3:'Banjir lumpur di Jalan Soekarno-Hatta',4:'Sungai tersumbat sampah plastik',5:'Pipa pesat PLTMH'};
+const KEP={1:'tak termampatkan',2:'tak berputar (laminer)',3:'tidak kental',4:'penyempitan mempercepat aliran',5:'tunak'};
+const FENBACK={1:[3,4,7],2:[2,6,7],3:[7],4:[2,7],5:[2,5,7]};
+const FENKU={
+ 2:{2:'Pipa induk PDAM lebar, pipa ke rumahmu sempit. Di langkah 6 kamu bisa menghitung berapa kali lebih cepat air di pipa rumah. Jelaskan hasilnya ke kelompok dengan cerita fenomenamu.',
+    4:'Celah sungai yang tersisa di antara tumpukan plastik mirip bagian pipa yang menyempit. Data kepinganmu dari LKM 1 (A₂ makin kecil, v₂ makin besar) diuji lagi di sini. Kamu yang memimpin jawaban soal F4 di langkah 6.',
+    5:'Ujung pipa pesat PLTMH dibuat mengecil sebelum air menabrak turbin. Setelah persamaan kontinuitas kalian temukan, jelaskan ke kelompok mengapa ujung yang mengecil membuat air keluar lebih cepat.'},
+ 3:{1:'Ini pertemuan fenomenamu. Data manometer di LKM ini menguji hipotesis H2 kelompok: apa yang terjadi pada tekanan udara di atas bola saat udaranya bergerak cepat. Kamu yang memimpin jawaban F1 di langkah 5.'},
+ 4:{1:'Atap rumah yang terangkat angin mirip bola yang melompat dari gelas: udara cepat di atas, udara hampir diam di bawah. Saat menghitung gaya angkat atap, bandingkan dengan perkiraan gaya pada bola di e-book Bab 3.',
+    all:'Bukti di langkah 1 memakai model fluida ideal. Saat menjawab pertanyaan asumsi, tunjukkan di bagian mana kepinganmu dari LKM 1 dipakai.'},
+ 5:{5:'Di LKM 1 kamu melihat kelajuan air di ujung pipa pesat turun saat permukaan kolam turun. Di LKM ini kalian menemukan rumus hubungan kelajuan dengan kedalaman. Cocokkan rumus itu dengan angka di berkasmu: H = 20 m memberi v = 20 m/s.'},
+ 6:{2:'Ini lanjutan fenomenamu: air PDAM dipompa naik ke tandon warga di bukit Buring. Bantu kelompok menghubungkan keluhan air keran yang lemah di rumah yang tinggi dengan suku ketinggian di persamaan.'},
+ 7:{3:'Di langkah 4 kamu menjelaskan banjir lumpur Suhat. Kepinganmu (tidak kental) justru tidak terpenuhi oleh air berlumpur. Jelaskan apa artinya bagi hasil hitungan model ideal.',
+    all:'Di langkah 4 kamu menjelaskan fenomenamu sendiri dengan persamaan yang sudah kalian rumuskan. Mulai dari catatan berkas dan kepinganmu di LKM 1.'}};
+function fenSaya(){try{const o=JSON.parse(LS.get('ecibl:l1:saya')||'null');return o&&FEN[+o.fen]?o:null}catch(e){return null}}
+function fenku(){$$('.fenku[data-lkm]').forEach(el=>{const n=+el.dataset.lkm,me=fenSaya(),hd='<h4>'+icon('search')+' Fenomenamu kembali</h4>';
+  if(!me){el.innerHTML=hd+'<p class="small">Di LKM 1 kamu memegang satu fenomena. Pilih fenomenamu agar LKM ini menunjukkan bagian yang menjadi tugasmu.</p><div class="fenpick">'+[1,2,3,4,5].map(i=>'<button type="button" class="btn sm ghost" data-fen="'+i+'">F'+i+' · '+FEN[i]+'</button>').join('')+'</div>';return}
+  const f=+me.fen,T=FENKU[n]||{},own=Object.keys(T).filter(k=>k!=='all').map(Number);
+  let t=T[f]||T.all;
+  if(!t){const nx=FENBACK[f].filter(x=>x>n)[0];t='F'+f+' tidak dibahas langsung di LKM ini'+(nx?', dan akan kembali di LKM '+nx:'')+'. '+(own.length?'Sambil bekerja, bantu teman yang memegang '+own.map(x=>'F'+x).join(', ')+' menjelaskan fenomenanya.':'')}
+  el.innerHTML=hd+'<p><span class="fenchip fen'+f+'">F'+f+' · '+FEN[f]+'</span>'+(me.id?' <span class="small muted">Kartu ID '+me.id+(me.nama?' · '+String(me.nama).replace(/[<>&"]/g,''):'')+'</span>':'')+'</p><p>'+t+'</p><p class="small muted">Kepinganmu di model fluida ideal: <b>'+KEP[f]+'</b>. <button type="button" class="linkbtn" data-fen="0">Ganti</button></p>'})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fen]');if(!b)return;const v=+b.dataset.fen;
+  if(v){const old=fenSaya();LS.set('ecibl:l1:saya',JSON.stringify({id:old&&old.id||null,fen:v,nama:old&&old.nama||''}))}else LS.del('ecibl:l1:saya');fenku()});
+Object.assign(window.ECIBL,{MODEL,LABS,G,$,$$,css,plain,fmtR,fmtS,num,within,LS,icon,IC,PHASE,ORDER,IND,expand,decorate,fitCanvas,loop,F,labShell,slider,seg,button,readouts,setro,arrow,dial,mcq,check,selcheck,sketch,upimg,toast,staticClone,applyTeam,fieldSel,math,mathBoot,mathStart,loadH2P,reduce});
+/* Halaman yang punya mesin sendiri (LKM 1 permainan) memasang window.ECIBL_MANUAL=true dan memanggil bagian yang diperlukan. */
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.ECIBL_MANUAL)return;
+  expand();decorate();pdfRows();team();
+  $$('[data-route]').forEach(sec=>{$$('.lab[data-lab]',sec).forEach(l=>LABS[l.dataset.lab]&&LABS[l.dataset.lab](l,sec))});
+  $$('section.mission').forEach(mission);
+  $$('section[data-route]:not(.mission)').forEach(sec=>{reader(sec);$$('.mcq',sec).forEach(m=>mcq(m,null));$$('.check',sec).forEach(c=>check(c,null));$$('.qblock.sc',sec).forEach(b=>selcheck(b,null))});
+  $$('.selfcheck').forEach(selfcheck);$$('canvas.pad').forEach(sketch);$$('.upimg[id]').forEach(upimg);
+  $$('[data-pdf]').forEach(b=>b.addEventListener('click',()=>downloadPDF(b.dataset.pdf,b.closest('section'),b)));
+  $$('[data-print]').forEach(b=>b.addEventListener('click',()=>printPDF(b.dataset.print,b.closest('section'))));
+  router();
+  mathBoot();
+});
+})();
+
+</script>
+</body>
+</html>
