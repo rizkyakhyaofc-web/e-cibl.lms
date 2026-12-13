@@ -3,7 +3,7 @@
  * Permintaan ke Google (script.google.com, googleusercontent.com) TIDAK pernah di-cache.
  * Materi (folder materi/: LKM & e-book) diambil dari jaringan dulu agar pembaruan guru langsung
  * terasa; salinan terakhir dipakai saat offline. */
-const CACHE = 'ecibl-pwa-v3';
+const CACHE = 'ecibl-pwa-v4';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './offline.html',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 

@@ -73,7 +73,7 @@
 
   <!-- credentialless: Chrome memuat aplikasi tanpa cookie Google, jadi tidak kena galat
        "Maaf, saat ini tidak dapat membuka file" saat browser login ke beberapa akun Google. -->
-  <iframe id="app" title="E-CIBL" credentialless allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  <iframe id="app" title="E-CIBL" credentialless allow="clipboard-read; clipboard-write; fullscreen; web-share"></iframe>
 
   <div class="materi" id="materi" role="dialog" aria-modal="true" aria-labelledby="materi-judul" hidden>
     <div class="materi-bar">
@@ -155,6 +155,15 @@
   var hapusTitipan = function () { Object.keys(titipan()).forEach(function (k) { try { localStorage.removeItem(AWALAN + k); } catch (e) {} }); };
   window.addEventListener('message', function (e) {
     var d = e.data;
+    // 1.3.0: e-book di lapisan materi melapor (tes awal, skor latihan, umpan balik, buka LKM).
+    // Hanya dari iframe materi kita sendiri (asal sama), diteruskan ke aplikasi yang membukanya.
+    if (d && d.eciblEbook === 1) {
+      var mf = $('materi-frame');
+      if (e.origin === location.origin && mf && e.source === mf.contentWindow && materi.sumber) {
+        try { materi.sumber.postMessage({ ecibl: 1, jenis: 'ebook', isi: d }, materi.asal); } catch (er) {}
+      }
+      return;
+    }
     if (!d || d.ecibl !== 1 || !asalApp(e.origin) || !e.source) return;
     if (d.jenis === 'materi') bukaMateri(d, e.source, e.origin);
     else if (d.jenis === 'minta') e.source.postMessage({ ecibl: 1, jenis: 'isi', isi: titipan() }, e.origin);
@@ -182,7 +191,7 @@
     // Iframe dibuat baru setiap kali dibuka dan dibuang saat ditutup: riwayat navigasi di dalamnya ikut hilang.
     var lama = $('materi-frame'); if (lama) lama.remove();
     var f = document.createElement('iframe');
-    f.id = 'materi-frame'; f.title = judul; f.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write');
+    f.id = 'materi-frame'; f.title = judul; f.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write; web-share');
     f.src = u.href;
     $('materi').appendChild(f);
     $('materi').hidden = false;
