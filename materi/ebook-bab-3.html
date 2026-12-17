@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!--ecibl-tema-awal--><script>(function(){try{var q=new URLSearchParams(location.search).get("tema"),t=q==="gelap"||q==="dark"?"dark":q==="terang"||q==="light"?"light":null;if(t)localStorage.setItem("ecibl_materi_tema",t);else t=localStorage.getItem("ecibl_materi_tema")||localStorage.getItem("ecibl_app_tema");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}})();</script><!--/ecibl-tema-awal-->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>E-book Bab 3: Efek Venturi: kelajuan dan tekanan</title>
 <meta name="description" content="E-book Fluida Dinamis per pertemuan, SMA Negeri 9 Malang">
@@ -557,6 +557,174 @@ b>.mj,strong>.mj{color:inherit}
 @media print{.r13{opacity:1!important;transform:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.r13{opacity:1;transform:none}}
 </style>
+<style id="ecibl-tema">
+/* Lapisan langit (disalin dari Stylesheet.html aplikasi 1.4.0, tanpa aturan layar login) */
+#langit { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#langit > * { position: absolute; }
+.langit-siang, .langit-malam { inset: 0; transition: opacity 1.4s ease; }
+.langit-siang { background: linear-gradient(180deg, #5DA5E8 0%, #86C1F0 20%, #B5DCFB 44%, #DDF0FF 70%, #F5FAFF 100%); }
+.langit-malam { opacity: 0; background:
+    radial-gradient(90% 55% at 88% 6%, rgba(110, 132, 220, .20), transparent 62%),
+    radial-gradient(70% 40% at 10% 100%, rgba(64, 76, 160, .22), transparent 70%),
+    linear-gradient(180deg, #02040C 0%, #050B1E 28%, #0A1430 60%, #141F45 100%); }
+.bima-sakti { position: absolute; left: -25%; top: 4%; width: 150%; height: 46%; transform: rotate(-22deg);
+  background: radial-gradient(48% 34% at 50% 50%, rgba(196, 206, 255, .13), rgba(150, 160, 230, .05) 55%, transparent 75%); filter: blur(14px); }
+[data-theme="dark"] .langit-siang { opacity: 0; }
+[data-theme="dark"] .langit-malam { opacity: 1; }
+#bintang { inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s ease .25s; }
+[data-theme="dark"] #bintang { opacity: 1; }
+.kabut { left: 0; right: 0; bottom: 0; height: 34vh; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .55)); transition: opacity 1.4s ease; }
+[data-theme="dark"] .kabut { opacity: .08; }
+
+/* Matahari & bulan: posisinya sama (kanan atas), bergantian terbit/terbenam saat tema diganti */
+.posisi-benda { top: clamp(84px, 12vh, 140px); right: max(16px, min(12vw, calc((100vw - 1240px) / 2 - 120px))); width: clamp(60px, 7.5vw, 112px); aspect-ratio: 1;
+  transition: top .6s cubic-bezier(.2,.8,.2,1), right .6s cubic-bezier(.2,.8,.2,1), width .6s cubic-bezier(.2,.8,.2,1); }
+.matahari, .bulan { position: absolute; inset: 0; }
+.matahari { transition: transform 1.5s cubic-bezier(.2, .75, .25, 1) .3s, opacity 1.1s ease .3s; }
+[data-theme="dark"] .matahari { transform: translate(-12vw, 62vh) scale(.7); opacity: 0; transition: transform 1.3s cubic-bezier(.55, 0, .7, .4), opacity 1s ease .2s; }
+.matahari > span { position: absolute; border-radius: 50%; }
+.matahari .inti { inset: 0; background: radial-gradient(circle at 47% 45%, #FFFFFF 0%, #FFFCEB 36%, #FFF1B8 62%, #FFDD82 85%, #FFCB5C 100%);
+  box-shadow: 0 0 18px 6px rgba(255, 250, 226, .95), 0 0 64px 24px rgba(255, 228, 150, .55), 0 0 150px 70px rgba(255, 242, 205, .38); }
+.matahari .korona { inset: -150%; background: radial-gradient(circle, rgba(255, 251, 230, .8) 0%, rgba(255, 242, 196, .38) 16%, rgba(255, 244, 210, .12) 32%, transparent 58%); }
+.matahari .sinar { inset: -230%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 249, 220, .2) 0deg 2.2deg, transparent 2.2deg 10deg);
+  -webkit-mask: radial-gradient(circle, #000 7%, rgba(0, 0, 0, .35) 20%, transparent 46%); mask: radial-gradient(circle, #000 7%, rgba(0, 0, 0, .35) 20%, transparent 46%);
+  animation: sinar-putar 200s linear infinite; }
+@keyframes sinar-putar { to { transform: rotate(360deg); } }
+.bulan { opacity: 0; transform: translate(-8vw, 62vh) scale(.8); transition: transform 1.2s cubic-bezier(.55, 0, .7, .4), opacity .9s ease; }
+[data-theme="dark"] .bulan { opacity: 1; transform: none; transition: transform 1.8s cubic-bezier(.2, .75, .25, 1) .45s, opacity 1.3s ease .45s; }
+.bulan svg { position: relative; width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 14px rgba(222, 232, 255, .55)); }
+.bulan .halo { position: absolute; inset: -110%; border-radius: 50%; background: radial-gradient(circle, rgba(205, 218, 255, .30) 0%, rgba(150, 170, 240, .10) 26%, transparent 58%); }
+
+/* Awan: gambar SVG berderau (dibuat JavaScript) yang melayang pelan; tiga lapis kedalaman */
+.awan-lapis { inset: 0; }
+.awan { position: absolute; left: 0; top: var(--y); width: var(--w); height: auto; max-width: none; opacity: 0; transform: translateX(var(--x0));
+  will-change: transform; transition: opacity 1.6s ease, filter 1.4s ease; }
+.awan.siap { opacity: var(--o, 1); animation: awan-melintas var(--dur) linear infinite; animation-delay: var(--tunda); }
+.awan-lapis.jauh .awan { filter: blur(.6px); }
+@keyframes awan-melintas { from { transform: translateX(calc(-1 * var(--w) - 60px)); } to { transform: translateX(calc(100vw + 60px)); } }
+[data-theme="dark"] .awan { filter: brightness(.34) saturate(.55) hue-rotate(8deg); }
+[data-theme="dark"] .awan.siap { opacity: calc(var(--o, 1) * .42); }
+[data-theme="dark"] .awan-lapis.jauh .awan { filter: brightness(.3) saturate(.5) blur(.6px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .awan.siap { animation: none !important; }
+  .matahari .sinar { animation: none !important; }
+}
+
+/* Tema materi 1.5.0: langit seperti dasbor E-CIBL (matahari di mode terang, bulan dan bintang di mode gelap).
+   Palet gelap hanya untuk layar; cetak dan PDF selalu memakai warna terang. */
+html.ada-langit{background:#DDF0FF}
+html.ada-langit body{background:transparent!important}
+html.ada-langit .clouds{display:none}
+.posisi-benda{top:clamp(76px,11vh,128px)}
+@media (max-width:900px){.posisi-benda{top:70px;right:14px;width:54px}}
+
+/* Tombol ganti tema: matahari kecil / bulan sabit, ikut di bilah atas */
+.tm-tombol{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;transition:background .3s,border-color .3s,transform .2s}
+.tm-tombol:hover{transform:translateY(-1px)}
+.tm-tombol:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tm-tombol svg{width:22px;height:22px;position:absolute;transition:transform .55s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.tm-tombol .tm-mt{color:#F59E0B}
+.tm-tombol .tm-bl{color:#C7D2FE;transform:translateY(130%) rotate(-40deg);opacity:0}
+html[data-theme="dark"] .tm-tombol .tm-mt{transform:translateY(-130%) rotate(90deg);opacity:0}
+html[data-theme="dark"] .tm-tombol .tm-bl{transform:none;opacity:1}
+.topbar>.brand{margin-right:auto}
+.topbar .tm-tombol{margin-left:4px}
+.vl-top .tm-tombol{margin-left:auto}
+@media print{#langit,.tm-tombol{display:none!important}}
+
+@media screen{
+html[data-theme="dark"]{
+  --sky1:#0B1220;--sky2:#0B1220;--surface:#111827;--ink:#F1F5F9;--muted:#A5B4C8;--line:#2A3851;
+  --black:#F8FAFC;--black-h:#E2E8F0;--blue:#2563EB;--blue-ink:#93C5FD;--hl:rgba(56,189,248,.18);
+  --green:#7BC043;--green-ink:#A7E07A;--mint:#12261C;--skyc:#112236;--peach:#2A1D12;--pink:#2A1422;--lav:#1C1833;
+  --locked:#334155;--amber:#F59E0B;--amber-soft:rgba(245,158,11,.16);--amber-ink:#FCD34D;--red:#F87171;--red-soft:rgba(186,26,26,.2);--red-ink:#FCA5A5;
+  --sh:0 2px 10px rgba(0,0,0,.35);--sh-h:0 10px 28px rgba(0,0,0,.5);
+  color-scheme:dark;background:#050B1E}
+html[data-theme="dark"] body{color:var(--ink)}
+html[data-theme="dark"] .card,html[data-theme="dark"] .side>*{border-color:var(--line)}
+html[data-theme="dark"] .btn.blue{color:#fff}
+html[data-theme="dark"] ::selection{background:rgba(125,211,252,.35);color:#fff}
+/* grafik kanvas dan gambar ber-latar putih tetap dibaca di atas "kertas" terang */
+html[data-theme="dark"] canvas[role="img"],html[data-theme="dark"] svg.tm-kertas{background:#F1F5F9;border-radius:12px}
+html[data-theme="dark"] img:not([src$=".svg"]){filter:brightness(.92)}
+/* isi PDF (html2pdf menyalin isi ke .html2pdf__container) tetap terang */
+html[data-theme="dark"] .html2pdf__container,html[data-theme="dark"] .html2pdf__overlay{
+  --sky1:#BFE3FF;--sky2:#F3FAFF;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;
+  --black:#111111;--black-h:#333333;--blue:#2563EB;--blue-ink:#1D4ED8;--hl:#DBEAFE;
+  --green:#7BC043;--green-ink:#2F6B12;--mint:#DFF7E8;--skyc:#DCEEFF;--peach:#FFE7D1;--pink:#FCE4F1;--lav:#ECE5FF;
+  --locked:#CBD5E1;--amber:#F59E0B;--amber-soft:#FEF3C7;--amber-ink:#92400E;--red:#DC2626;--red-soft:#FEE2E2;--red-ink:#991B1B;
+  color-scheme:light;color:#0F172A}
+html[data-theme="dark"] .html2pdf__container img{filter:none}
+}
+
+/* aturan gelap otomatis dari CSS halaman ini */
+@media screen{
+:where(html[data-theme="dark"]) a:where(:not(.html2pdf__container *)){color:#5484EF}
+:where(html[data-theme="dark"]) .topbar:where(:not(.html2pdf__container *)){background:rgba(18,24,38,0.8)}
+:where(html[data-theme="dark"]) .mnav a.on:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .pill.lock:where(:not(.html2pdf__container *)){background:#1A2229}
+:where(html[data-theme="dark"]) .pill.ind:where(:not(.html2pdf__container *)){background:#1A2229;color:#8094B3}
+:where(html[data-theme="dark"]) .btn:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .btn.sec:hover:where(:not(.html2pdf__container *)){background:#141A2A}
+:where(html[data-theme="dark"]) .timeline li a:hover:where(:not(.html2pdf__container *)){background:#141A2A}
+:where(html[data-theme="dark"]) .timeline .dot:where(:not(.html2pdf__container *)){background:#1A2229}
+:where(html[data-theme="dark"]) .timeline li.done .dot:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .badge .medal:where(:not(.html2pdf__container *)){background:#1A2229;color:#8094B3}
+:where(html[data-theme="dark"]) .badge.got .medal:where(:not(.html2pdf__container *)){border:2px solid #744D23;color:#EE672F}
+:where(html[data-theme="dark"]) .step.done .step-no:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .qblock:where(:not(.html2pdf__container *)){border:1px solid #22394E}
+:where(html[data-theme="dark"]) .hint:where(:not(.html2pdf__container *)){border:1px dashed #21446B}
+:where(html[data-theme="dark"]) details.ex>summary:where(:not(.html2pdf__container *))::after{color:#5484EF}
+:where(html[data-theme="dark"]) .callout.warn:where(:not(.html2pdf__container *)){color:#DD7D27}
+:where(html[data-theme="dark"]) .bar .track:where(:not(.html2pdf__container *)){background:#1A2229}
+:where(html[data-theme="dark"]) .toast:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .report:where(:not(.html2pdf__container *)){background:#121826;color:#7B95D0}
+:where(html[data-theme="dark"]) .report .r-item:where(:not(.html2pdf__container *)){border:1px solid #303945}
+:where(html[data-theme="dark"]) .report th:where(:not(.html2pdf__container *)),:where(html[data-theme="dark"]) .report td:where(:not(.html2pdf__container *)){border:1px solid #303945}
+:where(html[data-theme="dark"]) .report img:where(:not(.html2pdf__container *)){border:1px solid #303945}
+:where(html[data-theme="dark"]) .report .r-opt.picked:where(:not(.html2pdf__container *)){color:#6285EA}
+:where(html[data-theme="dark"]) .phasebar li:where(:not(.html2pdf__container *)){background:rgba(18,24,38,0.6)}
+:where(html[data-theme="dark"]) .phasebar li.on:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .jejak li.done>span:first-child:where(:not(.html2pdf__container *)){border-color:#33543D}
+:where(html[data-theme="dark"]) .jejak li.now>span:first-child:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .lab:where(:not(.html2pdf__container *)){background:#121826}
+:where(html[data-theme="dark"]) .l3-b:where(:not(.html2pdf__container *)){background:rgba(18,24,38,0.92)}
+:where(html[data-theme="dark"]) .l3-b:hover:where(:not(.html2pdf__container *)){background:#1A2229}
+:where(html[data-theme="dark"]) .l3-tag span:where(:not(.html2pdf__container *)){background:rgba(18,24,38,0.94)}
+:where(html[data-theme="dark"]) .lab .ro:where(:not(.html2pdf__container *)){background:#121826}
+:where(html[data-theme="dark"]) .seg button[aria-pressed="true"]:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .lab .seg button:where(:not(.html2pdf__container *)){border-color:#38404B;color:#7891BA}
+:where(html[data-theme="dark"]) table.dt td.t-set input:where(:not(.html2pdf__container *)){background:#141A2A}
+:where(html[data-theme="dark"]) table.dt td.t-calc input:where(:not(.html2pdf__container *)){background:#342D0F}
+:where(html[data-theme="dark"]) table.dt input.given:where(:not(.html2pdf__container *)){background:#1A2229}
+:where(html[data-theme="dark"]) details.konf:where(:not(.html2pdf__container *)){border:2px dashed #21446B}
+:where(html[data-theme="dark"]) .report .plot canvas:where(:not(.html2pdf__container *)),:where(html[data-theme="dark"]) .report .plot img:where(:not(.html2pdf__container *)){border:1px solid #303945}
+:where(html[data-theme="dark"]) .linkbtn:where(:not(.html2pdf__container *)){color:#5484EF}
+:where(html[data-theme="dark"]) .upempty .ic:where(:not(.html2pdf__container *)){color:#5484EF}
+:where(html[data-theme="dark"]) .updrop.has:where(:not(.html2pdf__container *)){background:#121826}
+:where(html[data-theme="dark"]) .report .r-img:where(:not(.html2pdf__container *)){border:1px solid #303945}
+:where(html[data-theme="dark"]) .live-dot:where(:not(.html2pdf__container *)){background:#1C222A}
+:where(html[data-theme="dark"]) .live-who.guru:where(:not(.html2pdf__container *)){border-color:#705C28}
+:where(html[data-theme="dark"]) .live-forum:where(:not(.html2pdf__container *)){border-color:#5D2727}
+:where(html[data-theme="dark"]) .live-tag:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .pv-fig:where(:not(.html2pdf__container *)){background:#121826}
+:where(html[data-theme="dark"]) .pv-n:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .pv-k:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .pv-ic:where(:not(.html2pdf__container *)){background:#121826}
+:where(html[data-theme="dark"]) .alur13:where(:not(.html2pdf__container *)){background:rgba(18,24,38,0.75)}
+:where(html[data-theme="dark"]) .alur13 li.done b:where(:not(.html2pdf__container *)){color:#0B1220}
+:where(html[data-theme="dark"]) .alur13 li.lihat:not(.done) a:where(:not(.html2pdf__container *)){border-color:#21446B}
+:where(html[data-theme="dark"]) .lt-item.benar:where(:not(.html2pdf__container *)){background:#223016}
+:where(html[data-theme="dark"]) .lt-item.salah:where(:not(.html2pdf__container *)){border-color:#662121;background:#131A29}
+:where(html[data-theme="dark"]) .lt-ring:where(:not(.html2pdf__container *)){background:conic-gradient(var(--amber) calc(var(--p)*1%),#21272F 0)}
+:where(html[data-theme="dark"]) .lt-ring.ok:where(:not(.html2pdf__container *)){background:conic-gradient(var(--green) calc(var(--p)*1%),#21272F 0)}
+:where(html[data-theme="dark"]) .rs-kunci:where(:not(.html2pdf__container *)){background:rgba(18,24,38,0.6)}
+:where(html[data-theme="dark"]) .foto13-a:where(:not(.html2pdf__container *)){background:#1A2229}
+:where(html[data-theme="dark"]) .lihat13 button:where(:not(.html2pdf__container *)){background:#121826;color:#7B95D0}
+}
+</style><!--/ecibl-tema-->
 </head>
 <body>
 <div class="shell">
@@ -2304,5 +2472,211 @@ function mulai(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulai);else mulai();
 })();
 </script>
+<script id="ecibl-tema-js">
+/* ===== 1.5.0: Tema langit materi ===== */
+/* Langit seperti dasbor E-CIBL: matahari (terang), bulan + bintang (gelap), awan realistis.
+   Tema dibaca dari ?tema=gelap|terang (dikirim aplikasi), lalu dari pilihan terakhir di perangkat ini. */
+(function () {
+'use strict';
+if (window.ECIBL_TEMA) return;
+const D = document.documentElement, KUNCI = 'ecibl_materi_tema';
+const Hemat = {
+  gerakKurang: () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
+  perangkatLemah: () => (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2),
+  gelap: () => D.getAttribute('data-theme') === 'dark'
+};
+const Langit = {
+  /** Bilangan acak berbenih (sama setiap muat) agar bentuk awan tidak berubah-ubah. */
+  acak(benih) { let a = benih >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; },
+
+  /** SVG satu awan kumulus: gumpalan bulat dirusak derau fraktal (feTurbulence) supaya tepinya berserabut,
+   *  diberi bayangan kebiruan di bagian bawah dan sorot putih di puncak. Dirender browser sekali sebagai gambar. */
+  svgAwan(benih, W, H) {
+    const r = Langit.acak(benih), f = (x) => Math.round(x * 10) / 10;
+    const n = 5 + Math.floor(r() * 4), dasarY = H * .7;
+    const gumpal = [];
+    for (let i = 0; i < n; i++) {
+      const t = (i + .5) / n, x = W * (.14 + .72 * t + (r() - .5) * .06);
+      const rad = H * (.16 + .2 * Math.sin(Math.PI * t) + r() * .07);
+      gumpal.push([x, dasarY - rad * (.55 + r() * .25), rad]);
+    }
+    const bentuk = (k, dy) => `<ellipse cx="${f(W / 2)}" cy="${f(dasarY + dy)}" rx="${f(W * .42)}" ry="${f(H * .13)}"/>` +
+      gumpal.map(([x, y, rr]) => `<circle cx="${f(x)}" cy="${f(y + dy)}" r="${f(rr * k)}"/>`).join('');
+    const turb = (id, s, skala, blur) => `<filter id="${id}" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="${f(1.6 / H * 100) / 100}" numOctaves="4" seed="${s}"/>` +
+      `<feDisplacementMap in="SourceGraphic" scale="${f(skala)}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="${f(blur)}"/></filter>`;
+    const svg = `<svg xmlns="http:\/\/www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>` +
+      turb('a', benih % 97, H * .3, H * .012) + turb('b', (benih * 7) % 97, H * .34, H * .03) + turb('c', (benih * 13) % 97, H * .22, H * .01) +
+      `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".78" stop-color="#E3ECF6"/><stop offset="1" stop-color="#C3D3E6"/></linearGradient>` +
+      `<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#9AB1CB" stop-opacity="0"/><stop offset="1" stop-color="#7F98B6" stop-opacity=".75"/></linearGradient></defs>` +
+      `<g filter="url(#a)" fill="url(#g)">${bentuk(1, 0)}</g>` +
+      `<g filter="url(#b)" fill="url(#s)" opacity=".75">${bentuk(.92, H * .05)}</g>` +
+      `<g filter="url(#c)" fill="#FFFFFF" opacity=".8">${bentuk(.62, -H * .06)}</g></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  },
+
+  /** Isi tiga lapis awan. Jumlah & ukuran menyesuaikan layar dan kemampuan perangkat. */
+  pasangAwan() {
+    if (Langit.awanTerpasang) return;
+    Langit.awanTerpasang = true;
+    const kecil = innerWidth < 640, hemat = Hemat.perangkatLemah();
+    const skala = Math.max(.55, Math.min(1.1, innerWidth / 1280));
+    const rencana = {
+      jauh:   { n: hemat ? 1 : kecil ? 2 : 4, w: [240, 360], y: [6, 42],  dur: [300, 420], o: [.7, .85] },
+      tengah: { n: hemat ? 1 : kecil ? 2 : 3, w: [420, 560], y: [14, 62], dur: [200, 280], o: [.85, .95] },
+      dekat:  { n: hemat ? 1 : kecil ? 1 : 2, w: [640, 860], y: [50, 82], dur: [140, 190], o: [.9, 1] }
+    };
+    const r = Langit.acak(20261214); let benih = 3;
+    const antar = (a) => a[0] + (a[1] - a[0]) * r();
+    Object.keys(rencana).forEach((lapis) => {
+      const c = rencana[lapis], el = document.querySelector('#langit .awan-lapis.' + lapis); if (!el) return;
+      for (let i = 0; i < c.n; i++) {
+        const w = Math.round(antar(c.w) * skala), h = Math.round(w * .46), dur = antar(c.dur);
+        const img = new Image(); img.className = 'awan'; img.alt = ''; img.decoding = 'async';
+        img.style.cssText = `--w:${w}px;--y:${antar(c.y).toFixed(1)}%;--dur:${dur.toFixed(0)}s;--tunda:${(-dur * ((i + r()) / c.n)).toFixed(1)}s;--o:${antar(c.o).toFixed(2)};--x0:${Math.round((i + .3) / c.n * innerWidth - w / 2)}px`;
+        img.onload = () => requestAnimationFrame(() => img.classList.add('siap'));
+        img.src = Langit.svgAwan(benih += 11, w, h);
+        el.appendChild(img);
+      }
+    });
+  },
+
+  // Bintang: kanvas, berkelip pelan (±30 fps), meteor sesekali. Hanya berjalan di mode gelap & tab terlihat.
+  bintang: [], raf: 0, terakhir: 0, meteor: null, jadwalMeteor: 0,
+  ukurBintang() {
+    const c = document.getElementById('bintang'); if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    Langit.ctx = c.getContext('2d'); Langit.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); Langit.w = w; Langit.h = h;
+    const r = Langit.acak(1407), n = Math.min(Hemat.perangkatLemah() ? 220 : 650, Math.round(w * h / 2400));
+    const warna = ['255,255,255', '214,226,255', '255,240,222', '196,214,255', '255,250,240'];
+    Langit.bintang = Array.from({ length: n }, () => {
+      const besar = r() < .06;
+      return { x: r() * w, y: Math.pow(r(), 1.35) * h, rad: besar ? 1.1 + r() * .9 : .35 + Math.pow(r(), 2.2) * 1.05, a: .35 + r() * .65,
+        kelip: r() < .4 ? .6 + r() * 2.4 : 0, fase: r() * 6.283, warna: warna[Math.floor(r() * warna.length)], besar };
+    });
+    if (!Langit.sprite) {   // cahaya lembut untuk bintang terang
+      const s = document.createElement('canvas'); s.width = s.height = 32; const g = s.getContext('2d');
+      const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.25, 'rgba(220,230,255,.35)'); gr.addColorStop(1, 'rgba(200,215,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 32, 32); Langit.sprite = s;
+    }
+    Langit.gambar(performance.now());
+  },
+  gambar(t) {
+    const g = Langit.ctx; if (!g) return;
+    g.clearRect(0, 0, Langit.w, Langit.h);
+    const detik = t / 1000;
+    for (const s of Langit.bintang) {
+      const a = s.kelip ? s.a * (.62 + .38 * Math.sin(detik * s.kelip + s.fase)) : s.a;
+      if (s.besar) { g.globalAlpha = a * .8; const d = s.rad * 9; g.drawImage(Langit.sprite, s.x - d / 2, s.y - d / 2, d, d); }
+      g.globalAlpha = a; g.fillStyle = 'rgb(' + s.warna + ')';
+      g.beginPath(); g.arc(s.x, s.y, s.rad, 0, 6.283); g.fill();
+    }
+    const m = Langit.meteor;
+    if (m) {
+      const p = (t - m.t0) / m.durasi;
+      if (p >= 1) Langit.meteor = null;
+      else {
+        const x = m.x + m.dx * p, y = m.y + m.dy * p, ekor = .22;
+        const gr = g.createLinearGradient(x, y, x - m.dx * ekor, y - m.dy * ekor);
+        gr.addColorStop(0, 'rgba(255,255,255,' + (1 - p) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.globalAlpha = 1; g.strokeStyle = gr; g.lineWidth = 1.6; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x - m.dx * ekor, y - m.dy * ekor); g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
+  },
+  putar(t) {
+    Langit.raf = requestAnimationFrame(Langit.putar);
+    if (t - Langit.terakhir < 33) return;     // ±30 fps cukup untuk kelip
+    Langit.terakhir = t;
+    if (!Langit.meteor && t > Langit.jadwalMeteor) {
+      if (Langit.jadwalMeteor) {
+        const w = Langit.w, h = Langit.h, kiri = Math.random() < .5;
+        Langit.meteor = { x: w * (.25 + Math.random() * .6), y: h * Math.random() * .3, dx: (kiri ? -1 : 1) * w * (.18 + Math.random() * .12), dy: h * (.16 + Math.random() * .1), t0: t, durasi: 750 + Math.random() * 450 };
+      }
+      Langit.jadwalMeteor = t + 9000 + Math.random() * 16000;
+    }
+    Langit.gambar(t);
+  },
+  cekBintang() {
+    const jalan = Hemat.gelap() && !document.hidden && !Hemat.gerakKurang() && !Hemat.perangkatLemah();
+    if (jalan && !Langit.raf) { Langit.jadwalMeteor = 0; Langit.raf = requestAnimationFrame(Langit.putar); }
+    if (!jalan && Langit.raf) { cancelAnimationFrame(Langit.raf); Langit.raf = 0; }
+    if (Hemat.gelap() && !Langit.raf) Langit.gambar(performance.now());
+  },
+
+  pasang() {
+    if (!document.getElementById('langit')) return;
+    Langit.ukurBintang(); Langit.cekBintang();
+    let tunda = 0;
+    window.addEventListener('resize', () => { clearTimeout(tunda); tunda = setTimeout(() => { Langit.ukurBintang(); }, 200); }, { passive: true });
+    window.addEventListener('ecibl-tema', Langit.cekBintang);
+    document.addEventListener('visibilitychange', Langit.cekBintang);
+    // Awan dibuat setelah tampilan pertama siap agar tidak memperlambat pembukaan aplikasi.
+    const isi = () => Langit.pasangAwan();
+    if ('requestIdleCallback' in window) requestIdleCallback(isi, { timeout: 1500 }); else setTimeout(isi, 400);
+  }
+};
+
+const MARKUP = "<div id=\"langit\" aria-hidden=\"true\">\n    <div class=\"langit-siang\"></div>\n    <div class=\"langit-malam\"><span class=\"bima-sakti\"></span></div>\n    <canvas id=\"bintang\"></canvas>\n    <div class=\"posisi-benda\" data-parallax=\"0.08\">\n      <div class=\"matahari\"><span class=\"sinar\"></span><span class=\"korona\"></span><span class=\"inti\"></span></div>\n      <div class=\"bulan\"><span class=\"halo\"></span>\n        <svg viewBox=\"0 0 200 200\" focusable=\"false\">\n          <defs>\n            <radialGradient id=\"bln-dasar\" cx=\"42%\" cy=\"38%\" r=\"70%\">\n              <stop offset=\"0\" stop-color=\"#FFFDF5\"/><stop offset=\".55\" stop-color=\"#EEEADC\"/><stop offset=\".86\" stop-color=\"#CEC8B6\"/><stop offset=\"1\" stop-color=\"#A49E8B\"/>\n            </radialGradient>\n            <radialGradient id=\"bln-tepi\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n              <stop offset=\".7\" stop-color=\"#1D2030\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#1D2030\" stop-opacity=\".5\"/>\n            </radialGradient>\n            <filter id=\"bln-tekstur\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">\n              <feTurbulence type=\"fractalNoise\" baseFrequency=\".024\" numOctaves=\"5\" seed=\"11\"/>\n              <feColorMatrix type=\"matrix\" values=\"0 0 0 0 .36  0 0 0 0 .35  0 0 0 0 .33  1.5 0 0 0 -.66\"/>\n            </filter>\n            <filter id=\"bln-halus\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feGaussianBlur stdDeviation=\"4.5\"/></filter>\n            <clipPath id=\"bln-klip\"><circle cx=\"100\" cy=\"100\" r=\"96\"/></clipPath>\n          </defs>\n          <circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"url(#bln-dasar)\"/>\n          <g clip-path=\"url(#bln-klip)\">\n            <rect width=\"200\" height=\"200\" filter=\"url(#bln-tekstur)\" opacity=\".6\"/>\n            <g fill=\"#8C8676\" opacity=\".3\" filter=\"url(#bln-halus)\">\n              <ellipse cx=\"70\" cy=\"66\" rx=\"30\" ry=\"22\"/><ellipse cx=\"112\" cy=\"56\" rx=\"21\" ry=\"15\"/><ellipse cx=\"130\" cy=\"90\" rx=\"25\" ry=\"19\"/>\n              <ellipse cx=\"86\" cy=\"108\" rx=\"18\" ry=\"25\"/><ellipse cx=\"52\" cy=\"112\" rx=\"15\" ry=\"20\"/><ellipse cx=\"142\" cy=\"126\" rx=\"12\" ry=\"9\"/>\n              <ellipse cx=\"104\" cy=\"140\" rx=\"13\" ry=\"8\"/>\n            </g>\n            <g fill=\"none\" stroke=\"#9D9784\" stroke-width=\"1.2\" opacity=\".35\">\n              <circle cx=\"118\" cy=\"156\" r=\"7\"/><circle cx=\"150\" cy=\"70\" r=\"5\"/><circle cx=\"60\" cy=\"150\" r=\"6\"/><circle cx=\"40\" cy=\"80\" r=\"4\"/><circle cx=\"96\" cy=\"30\" r=\"4\"/>\n            </g>\n            <g fill=\"#FFFFFF\" opacity=\".5\"><circle cx=\"117\" cy=\"155\" r=\"3\"/><circle cx=\"149\" cy=\"69\" r=\"2\"/><circle cx=\"59\" cy=\"149\" r=\"2.4\"/></g>\n            <g stroke=\"#FFFFFF\" stroke-width=\".8\" opacity=\".18\"><path d=\"M117 155 L84 196 M117 155 L150 120 M117 155 L60 170 M117 155 L170 178\"/></g>\n          </g>\n          <circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"url(#bln-tepi)\"/>\n        </svg>\n      </div>\n    </div>\n    <div class=\"awan-lapis jauh\" data-parallax=\"0.04\"></div>\n    <div class=\"awan-lapis tengah\" data-parallax=\"0.1\"></div>\n    <div class=\"awan-lapis dekat\" data-parallax=\"0.18\"></div>\n    <div class=\"kabut\"></div>\n  </div>";
+const IKON = '<svg class="tm-mt" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>' +
+  '<svg class="tm-bl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/><circle cx="17.4" cy="5.2" r=".9" fill="currentColor"/><circle cx="20.3" cy="8.6" r=".6" fill="currentColor"/></svg>';
+let tombolEl = null;
+function label() {
+  if (!tombolEl) return;
+  const g = Hemat.gelap();
+  tombolEl.setAttribute('aria-label', g ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+  tombolEl.title = g ? 'Mode terang' : 'Mode gelap';
+}
+function atur(t, simpan) {
+  t = t === 'dark' ? 'dark' : 'light';
+  D.setAttribute('data-theme', t);
+  if (simpan) { try { localStorage.setItem(KUNCI, t); } catch (e) { } }
+  label();
+  window.dispatchEvent(new Event('ecibl-tema'));
+}
+function pasangTombol() {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tm-tombol'; b.innerHTML = IKON;
+  b.addEventListener('click', () => atur(Hemat.gelap() ? 'light' : 'dark', true));
+  tombolEl = b; label();
+  const vl = document.querySelector('.vl-top'), bar = document.querySelector('header.topbar, .topbar');
+  if (vl) { const g = vl.querySelector('.vl-guide'); vl.insertBefore(b, g || null); }
+  else if (bar) bar.appendChild(b);
+  else { b.style.cssText = 'position:fixed;top:12px;right:12px;z-index:60'; document.body.appendChild(b); }
+}
+// Diagram SVG bergaris/berteks gelap diberi "kertas" terang di mode gelap agar tetap terbaca.
+function tandaiKertas(akar) {
+  (akar || document).querySelectorAll('svg:not(.tm-kertas)').forEach((s) => {
+    if (!s.querySelector('text') || s.closest('#langit, .lab, .tm-tombol, button, .topbar, .vl-top, .ic')) return;
+    s.classList.add('tm-kertas');
+  });
+}
+let jadwal = 0;
+function amati() {
+  if (!('MutationObserver' in window)) return;
+  new MutationObserver(() => { if (!jadwal) jadwal = requestAnimationFrame(() => { jadwal = 0; tandaiKertas(); }); })
+    .observe(document.body, { childList: true, subtree: true });
+}
+function pasang() {
+  if (!document.body || document.getElementById('langit')) return;
+  const w = document.createElement('div'); w.innerHTML = MARKUP;
+  document.body.insertBefore(w.firstElementChild, document.body.firstChild);
+  D.classList.add('ada-langit');
+  Langit.pasang();
+  pasangTombol();
+  tandaiKertas(); amati();
+}
+// Aplikasi E-CIBL boleh mengirim tema terbaru ke halaman yang sedang terbuka di dalamnya.
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (e.source !== window.parent || !d || typeof d !== 'object' || !('eciblTema' in d)) return;
+  if (d.eciblTema === 'dark' || d.eciblTema === 'light') atur(d.eciblTema, true);
+});
+window.ECIBL_TEMA = { atur, gelap: Hemat.gelap };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
+})();
+/* ===== /1.5.0 Tema langit ===== */
+</script><!--/ecibl-tema-js-->
 </body>
 </html>
